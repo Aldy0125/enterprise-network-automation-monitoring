@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+*.retry
+.env
+.vault_pass
+secrets/
