@@ -1,11 +1,11 @@
-# automation/
+# Otomasi konfigurasi
 
-Sumber kebenaran dan otomasi konfigurasi. Direncanakan mulai Fase 2.
+Komponen yang sudah tersedia berada di direktori utama repositori.
 
-Rencana isi:
-- `inventory/` data perangkat dalam YAML
-- `templates/` template konfigurasi Jinja2
-- `playbooks/` penyebaran dan backup konfigurasi
-- `tests/` pengujian render template tanpa perangkat
+- [Inventori dan variabel perangkat](../../inventory/)
+- [Template Jinja2](../../templates/)
+- [Playbook lokal](../../playbooks/generate_config.yml)
+- [Contoh konfigurasi](../../output/)
+- [Tes inventori dan hasil render](../../tests/)
 
-Kredensial tidak boleh di-commit; gunakan Ansible Vault atau variabel lingkungan.
+Ikuti [panduan menjalankan prototipe](../../README.md#uji-tanpa-perangkat). Penyebaran dan pencadangan konfigurasi perangkat masih direncanakan. Simpan kredensial di luar repositori.

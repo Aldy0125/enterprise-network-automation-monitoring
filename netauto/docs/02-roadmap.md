@@ -5,9 +5,9 @@ Mulai: 12 Oktober 2026. Magang dijadwalkan Juni 2027, jadi tujuannya memiliki pr
 Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fase selesai bila dokumentasinya ada, bukan sekadar kodenya.
 
 ## Fase 0: Fondasi (minggu 1–2)
-- [ ] Repositori GitHub dibuat dan README awal ada
-- [ ] Ringkasan proyek untuk mentor ditulis
-- [ ] Rencana VLAN dan IP ditulis
+- [x] Repositori GitHub dibuat dan README awal ada
+- [x] Ringkasan proyek untuk mentor ditulis
+- [x] Rencana VLAN dan IP ditulis
 - [ ] Keputusan platform lab dicatat (ADR-0001)
 
 ## Fase 1: Topologi dan konfigurasi dasar (kira-kira Nov 2026)
@@ -17,8 +17,10 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - [ ] Pengujian konektivitas didokumentasikan
 
 ## Fase 2: Sumber kebenaran dan otomasi (kira-kira Des 2026)
-- [ ] Inventori dan data perangkat dalam YAML
-- [ ] Template Jinja2 untuk konfigurasi dasar
+- [x] Inventori dan data perangkat dalam YAML
+- [x] Template Jinja2 untuk konfigurasi dasar
+- [x] Playbook untuk membuat file konfigurasi lokal dan tes pembanding hasil render Jinja2
+- [ ] Verifikasi eksekusi Ansible di Linux atau WSL, termasuk dua kali eksekusi dan mode `--limit switches`
 - [ ] Playbook penyebaran yang dapat diulang tanpa efek samping
 - [ ] Backup konfigurasi otomatis
 
@@ -47,3 +49,4 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 ## Catatan
 
 Fase 1 memanfaatkan keterampilan yang sudah dimiliki (konfigurasi router/switch dan VLAN), sedangkan Ansible dan Prometheus dipelajari selama proyek. Bila ada fase yang molor, fase 5 dan 6 yang dipadatkan lebih dulu, bukan fase 1 dan 2.
+
