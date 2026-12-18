@@ -20,7 +20,7 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - [x] Inventori dan data perangkat dalam YAML
 - [x] Template Jinja2 untuk konfigurasi dasar
 - [x] Playbook untuk membuat file konfigurasi lokal dan tes pembanding hasil render Jinja2
-- [ ] Verifikasi eksekusi Ansible di Linux atau WSL, termasuk dua kali eksekusi dan mode `--limit switches`
+- [x] [Uji Ansible di Linux](https://github.com/Aldy0125/enterprise-network-automation-monitoring/actions/runs/50265671136) dengan `--limit switches`, render lengkap dan eksekusi ulang tanpa perubahan
 - [ ] Playbook penyebaran yang dapat diulang tanpa efek samping
 - [ ] Backup konfigurasi otomatis
 
@@ -39,7 +39,8 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 ## Fase 5: Pengerasan dan kualitas (kira-kira Mar 2027)
 - [ ] Deteksi penyimpangan konfigurasi
 - [ ] Pengerasan dasar (akses manajemen, port tidak terpakai)
-- [ ] CI: linting dan pengujian render template
+- [x] [CI untuk tes inventori, render template dan idempotensi lokal](../../.github/workflows/check-configs.yml)
+- [ ] Linting playbook di CI
 
 ## Fase 6: Penyelesaian (Apr–Mei 2027)
 - [ ] README akhir dengan diagram dan hasil ukur

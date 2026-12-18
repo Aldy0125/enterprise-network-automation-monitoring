@@ -38,6 +38,18 @@ python -m unittest discover -s tests -v
 
 Tes membaca [inventori](inventory/hosts.yml) dan [variabel tiap perangkat](inventory/host_vars/), memeriksa konflik alamat IP dan VLAN manajemen, lalu merender [template](templates/) di memori. Hasilnya harus sesuai dengan ketiga file di [output/](output/). Tes ini tidak menjalankan Ansible dan tidak menghubungi perangkat.
 
+### Hasil uji otomatis
+
+Pada [pengujian 18 Desember 2026](https://github.com/Aldy0125/enterprise-network-automation-monitoring/actions/runs/50265671136), ketujuh tes Python lulus. Ansible Core 2.20.12 berjalan di Linux dengan salinan proyek tanpa folder output awal.
+
+| Skenario | Hasil |
+|---|---|
+| Hanya switch | Folder output dan konfigurasi switch dibuat |
+| Semua perangkat | Hasil dua router dan satu switch identik dengan file yang disimpan di Git |
+| Semua perangkat dijalankan ulang | Ketiga host mencatat `changed=0` dan `failed=0` |
+
+[Workflow pemeriksaan](.github/workflows/check-configs.yml) berjalan pada push ke `main` dan pull request. Hasil ini memverifikasi pembuatan file secara lokal. Konektivitas, penerapan konfigurasi ke perangkat, dan status jaringan belum diuji.
+
 ## Buat ulang konfigurasi
 
 Gunakan Linux atau WSL dengan Ansible Core terpasang. Dari direktori utama proyek, jalankan perintah berikut.
