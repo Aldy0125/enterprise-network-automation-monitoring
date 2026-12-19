@@ -29,6 +29,11 @@ jobs:
           python -m unittest discover -s tests -v
           python scripts/validate_topology.py
           python scripts/validate_monitoring.py
+      - name: Validate Compose model without starting containers
+        working-directory: netauto/monitoring
+        env:
+          GRAFANA_ADMIN_PASSWORD: ci-only-not-a-real-secret
+        run: docker compose config --quiet
       - name: Exercise switch-only and full IOS-style renders in a clean copy
         run: |
           set -eo pipefail
