@@ -34,6 +34,13 @@ jobs:
         env:
           GRAFANA_ADMIN_PASSWORD: ci-only-not-a-real-secret
         run: docker compose config --quiet
+      - name: Validate Prometheus configuration and alert rules
+        run: |
+          docker run --rm \\
+            --volume "$GITHUB_WORKSPACE/netauto/monitoring/prometheus:/etc/prometheus:ro" \\
+            --entrypoint /bin/promtool \\
+            prom/prometheus:v3.17.0 \\
+            check config /etc/prometheus/prometheus.yml
       - name: Exercise switch-only and full IOS-style renders in a clean copy
         run: |
           set -eo pipefail
