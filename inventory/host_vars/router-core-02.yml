@@ -2,3 +2,10 @@
 router_hostname: "CORE-ROUTER-02"
 loopback_ip: "10.255.255.2"
 int_g0_1_ip: "192.168.2.254"
+
+frr_router_id: "10.255.0.2"
+frr_loopback_cidr: "10.255.0.2/32"
+frr_uplink_interface: "eth1"
+frr_uplink_cidr: "10.254.0.2/29"
+frr_uplink_network: "10.254.0.0/29"
+frr_uplink_description: "ACCESS-SWITCH-01"
