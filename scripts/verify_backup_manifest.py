@@ -10,7 +10,10 @@ import re
 import sys
 from pathlib import Path
 
-from backup_frr_configs import SUPPORTED_NODES
+try:
+    from .backup_frr_configs import SUPPORTED_NODES
+except ImportError:  # Direct execution as python scripts/verify_backup_manifest.py
+    from backup_frr_configs import SUPPORTED_NODES
 
 TIMESTAMP_PATTERN = re.compile(r"^\d{8}T\d{6}Z$")
 
