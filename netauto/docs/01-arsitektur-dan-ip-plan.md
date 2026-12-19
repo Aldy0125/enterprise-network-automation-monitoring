@@ -1,8 +1,30 @@
 # Arsitektur Logis dan Rencana IP
 
-> Rancangan awal. Nama perangkat dan jumlah node akan disesuaikan dengan platform lab yang dipilih (lihat ADR-0001) dan batas RAM laptop.
+> Dokumen ini memisahkan lab bootstrap yang sudah didefinisikan dari arsitektur enterprise target. Definisi file bukan bukti bahwa lab sudah dijalankan.
 
-## Topologi logis
+## Lab bootstrap Containerlab (belum di-deploy)
+
+Lab awal menggunakan dua router FRR dan sebuah Linux bridge yang berada di network namespace container switch. Tujuannya adalah memvalidasi alur konfigurasi dan adjacency routing secara terisolasi sebelum menambahkan VLAN, layanan, dan monitoring.
+
+| Perangkat | Interface | Alamat | Fungsi |
+|---|---|---|---|
+| router-core-01 | Management | 172.31.240.11/24 | Akses manajemen Containerlab |
+| router-core-02 | Management | 172.31.240.12/24 | Akses manajemen Containerlab |
+| router-core-01 | eth1 | 10.254.0.1/29 | Segmen data Layer 2 awal |
+| router-core-02 | eth1 | 10.254.0.2/29 | Segmen data Layer 2 awal |
+| router-core-01 | lo | 10.255.0.1/32 | Router ID / loopback |
+| router-core-02 | lo | 10.255.0.2/32 | Router ID / loopback |
+| switch-access-01 | br0 | Tidak ada IP | Linux bridge privat yang menghubungkan kedua router |
+
+- Management network Containerlab: `enam-mgmt`, `172.31.240.0/24`.
+- Data plane: `10.254.0.0/29`, OSPF Area 0.
+- Loopback: `10.255.0.0/24`, menggunakan satu alamat /32 per router.
+- Switch awal adalah Linux bridge Layer 2, bukan perangkat Cisco IOS dan belum memiliki SVI/VLAN.
+- Konfigurasi FRR dihasilkan oleh playbook lokal. Belum ada deployment atau hasil pengujian OSPF/ping yang dicatat.
+
+## Topologi logis target
+
+Topologi berikut adalah arah pengembangan enterprise yang lebih lengkap. Node, VLAN, dan layanan di diagram belum seluruhnya diimplementasikan.
 
 ```text
                        [ Internet / NAT lab ]
@@ -19,7 +41,7 @@
                      |                       |
              +-------+-------+       +-------+-------+
              |               |       |               |
-        +----+----+     +----+----+ ...
+        +----+----+     +----+----+ ... 
         |access-sw1|    |access-sw2|
         +----+----+     +----+----+
              |               |
@@ -28,9 +50,9 @@
    Host layanan (Linux): ansible/monitoring (VLAN MGMT), mqtt + sensor simulasi (VLAN IOT)
 ```
 
-Jumlah node awal sengaja kecil (satu edge, satu core, satu access) dan baru diperluas bila RAM mengizinkan.
+Jumlah node target akan diperluas secara bertahap sesuai kapasitas RAM laptop dan hasil uji lab bootstrap.
 
-## Rencana VLAN dan subnet
+## Rencana VLAN dan subnet target
 
 | VLAN | Nama | Subnet | Fungsi |
 |---|---|---|---|
@@ -43,12 +65,16 @@ Jumlah node awal sengaja kecil (satu edge, satu core, satu access) dan baru dipe
 
 | Kebutuhan | Rentang |
 |---|---|
-| Loopback perangkat | 10.255.0.0/24 |
+| Loopback perangkat | 10.255.0.0/24 (/32 per router) |
 | Link point-to-point | 10.254.0.0/24 (/31 atau /30) |
+| Segmen Layer 2 bootstrap | 10.254.0.0/29 |
+| Management Containerlab | 172.31.240.0/24 |
+
+Alamat management Containerlab dipisahkan dari jaringan data dan VLAN target. Jangan menggunakan alamat management Containerlab sebagai alamat interface data-plane.
 
 ## Kebijakan akses awal (rencana)
 
-| Dari \ Ke | MGMT | SERVERS | USERS | IOT | Internet |
+| Dari \\ Ke | MGMT | SERVERS | USERS | IOT | Internet |
 |---|---|---|---|---|---|
 | MGMT | ya | ya | ya | ya | ya |
 | SERVERS | tidak | ya | balasan saja | tidak | ya |
@@ -56,11 +82,11 @@ Jumlah node awal sengaja kecil (satu edge, satu core, satu access) dan baru dipe
 | IOT | tidak | MQTT/NTP/DNS saja | tidak | ya | tidak |
 | GUEST | tidak | tidak | tidak | tidak | ya |
 
-Kebijakan ini akan dituangkan sebagai ACL dan diuji pada Fase 4 dan 5. Tabel ini rencana, bukan hasil pengujian.
+Kebijakan ini akan dituangkan sebagai ACL dan diuji pada fase pengerasan. Tabel ini adalah rencana, bukan hasil pengujian.
 
 ## Layanan pendukung (rencana)
 
 - **NTP, DNS, syslog:** host Linux di VLAN SERVERS.
 - **Pemantauan:** SNMP dari perangkat, dikumpulkan Prometheus, ditampilkan Grafana.
 - **Otomasi:** node kontrol Ansible di VLAN MGMT.
-- **IoT:** Mosquitto (MQTT) dan skrip Python yang menerbitkan data sensor palsu.
+- **IoT:** Mosquitto (MQTT) dan skrip Python yang menerbitkan data sensor simulasi.

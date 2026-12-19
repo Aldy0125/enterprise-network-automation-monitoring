@@ -1,10 +1,88 @@
-# lab/
+# Lab virtual Containerlab
 
-Definisi topologi dan panduan menjalankan lab. Isi akan ditambahkan setelah platform lab diputuskan (lihat [ADR-0001](../docs/decisions/ADR-0001-platform-lab.md)).
+Lab awal ini berisi dua router FRRouting dan satu segmen Layer 2 virtual. Segmen switch dibuat sebagai Linux bridge di dalam network namespace container khusus, bukan sebagai bridge pada host WSL/Windows.
 
-Rencana isi:
-- berkas topologi
-- langkah menjalankan dan menghentikan lab
-- catatan pemakaian RAM
+**Status:** definisi topologi, image switch, dan konfigurasi startup sudah disimpan di Git. Lab belum di-deploy. OSPF adjacency, ping, routing, dan penggunaan resource belum diverifikasi pada laptop.
 
-Image perangkat vendor tidak disimpan di repositori (lihat `.gitignore`).
+## Komponen
+
+| Komponen | Implementasi | Alamat / fungsi |
+|---|---|---|
+| router-core-01 | FRRouting 10.7.1, Containerlab `frr` kind | Management `172.31.240.11`, data `10.254.0.1/29`, loopback `10.255.0.1/32` |
+| router-core-02 | FRRouting 10.7.1, Containerlab `frr` kind | Management `172.31.240.12`, data `10.254.0.2/29`, loopback `10.255.0.2/32` |
+| switch-access-01 | Alpine 3.22 + iproute2 | Linux bridge `br0` di network namespace privat |
+| br0 | Containerlab `bridge` kind | Menghubungkan kedua router pada satu segmen Layer 2 |
+
+OSPF Area 0 dikonfigurasi pada kedua router. Ini adalah konfigurasi yang diharapkan, bukan bukti bahwa adjacency sudah terbentuk. Lab awal ini belum mengimplementasikan VLAN, trunk, routing antar-VLAN, atau koneksi Internet.
+
+## Persyaratan
+
+- Ubuntu 24.04/WSL2 dengan Docker Engine atau integrasi Docker Desktop WSL yang aktif.
+- Containerlab 0.80 atau lebih baru.
+- Python 3.10 atau lebih baru.
+- Ansible Core 2.18 sampai 2.20.
+- Image FRR `quay.io/frrouting/frr:containerlab-10.7.1`.
+- Docker dapat mengakses registry Quay dan Alpine saat image belum tersedia secara lokal.
+
+Tidak ada image vendor Cisco yang disimpan atau diperlukan untuk lab FRR ini.
+
+## Pemeriksaan sebelum deployment
+
+Jalankan dari root repository:
+
+```sh
+python -m pip install -r requirements-test.txt
+python scripts/validate_topology.py
+ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml --syntax-check
+ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml
+./netauto/lab/build-switch.sh
+```
+
+Perintah di atas memvalidasi YAML, merender file konfigurasi secara lokal, dan membangun image switch. Playbook menggunakan `connection: local`; tidak ada koneksi SSH ke router. Script build tidak menjalankan Containerlab.
+
+## Deployment runtime (belum dijalankan)
+
+Setelah memeriksa Docker/WSL, target lab, resource laptop, dan persetujuan operator, deployment manual dilakukan dengan:
+
+```sh
+containerlab deploy -t netauto/lab/enterprise.clab.yml
+containerlab inspect -t netauto/lab/enterprise.clab.yml
+```
+
+Perintah deployment sengaja tidak dijalankan selama perubahan repository ini. CI hanya memvalidasi definisi topologi dan hasil render Ansible; CI tidak membuat container atau mengubah jaringan host.
+
+## Verifikasi runtime setelah deployment
+
+Periksa status OSPF dari masing-masing router:
+
+```sh
+docker exec -it clab-enterprise-network-automation-router-core-01 vtysh -c "show ip ospf neighbor"
+docker exec -it clab-enterprise-network-automation-router-core-02 vtysh -c "show ip ospf neighbor"
+```
+
+Periksa tabel routing OSPF:
+
+```sh
+docker exec -it clab-enterprise-network-automation-router-core-01 vtysh -c "show ip route ospf"
+docker exec -it clab-enterprise-network-automation-router-core-02 vtysh -c "show ip route ospf"
+```
+
+Simpan output aktual dan waktu pengujian sebelum memperbarui dokumentasi hasil. Jangan menandai lab berhasil hanya berdasarkan keberadaan file konfigurasi.
+
+## Menghentikan lab
+
+Setelah menyimpan bukti yang diperlukan, hentikan hanya topologi ini:
+
+```sh
+containerlab destroy -t netauto/lab/enterprise.clab.yml
+```
+
+Bridge berada di namespace container switch sehingga akan ikut hilang bersama container. Jangan menghapus container atau network milik proyek lain.
+
+## File utama
+
+- `enterprise.clab.yml`: deklarasi node, resource limit, management network, dan link.
+- `switch/Dockerfile` dan `switch/bridge-init.sh`: image bridge lokal.
+- `configs/`: snapshot konfigurasi FRR yang dihasilkan oleh Ansible.
+- `build-switch.sh`: build image switch saja.
+- `validate-lab.sh`: validasi statis dan syntax check, tanpa deployment.

@@ -1,0 +1,18 @@
+! Generated from inventory/host_vars and templates/frr_router_base.j2.
+! Re-render with playbooks/render_frr_configs.yml; do not edit by hand.
+frr defaults traditional
+hostname {{ router_hostname }}
+log stdout
+!
+interface lo
+ ip address {{ frr_loopback_cidr }}
+!
+interface {{ frr_uplink_interface }}
+ description {{ frr_uplink_description }}
+ ip address {{ frr_uplink_cidr }}
+!
+router ospf
+ ospf router-id {{ frr_router_id }}
+ network {{ frr_uplink_network }} area 0
+ network {{ frr_loopback_cidr }} area 0
+!

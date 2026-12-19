@@ -1,0 +1,9 @@
+---
+all:
+  children:
+    frr_routers:
+      hosts:
+        router-core-01:
+          ansible_host: 172.31.240.11
+        router-core-02:
+          ansible_host: 172.31.240.12

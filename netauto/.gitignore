@@ -23,6 +23,10 @@ lab/images/
 *.pcap
 *.pcapng
 
+# Artefak runtime Containerlab
+lab/clab-*/
+lab/.clab/
+
 # Hasil backup konfigurasi perangkat yang bersifat lokal
 automation/backups/
 
