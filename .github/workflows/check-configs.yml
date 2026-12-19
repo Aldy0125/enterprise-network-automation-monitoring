@@ -22,13 +22,15 @@ jobs:
           python-version: "3.12"
       - name: Install test dependencies
         run: python -m pip install -r requirements-test.txt "ansible-core>=2.18,<2.21"
-      - name: Validate inventory and snapshots
-        run: python -m unittest discover -s tests -v
-      - name: Exercise switch-only and full renders in a clean copy
+      - name: Validate inventory, topology and rendered snapshots
+        run: |
+          python -m unittest discover -s tests -v
+          python scripts/validate_topology.py
+      - name: Exercise switch-only and full IOS-style renders in a clean copy
         run: |
           set -eo pipefail
           lab=$(mktemp -d)
-          cp -R inventory templates playbooks ansible.cfg "$lab/"
+          cp -R inventory templates playbooks ansible.cfg netauto "$lab/"
           cd "$lab"
           ansible-playbook playbooks/generate_config.yml --syntax-check
           ansible-playbook playbooks/generate_config.yml --limit switches
@@ -39,3 +41,15 @@ jobs:
           ansible-playbook playbooks/generate_config.yml | tee recap.txt
           grep -q 'changed=0' recap.txt
           if grep -Eq 'changed=[1-9]' recap.txt; then exit 1; fi
+      - name: Exercise FRR render-only playbook and idempotence
+        run: |
+          set -eo pipefail
+          lab=$(mktemp -d)
+          cp -R inventory templates playbooks ansible.cfg netauto "$lab/"
+          cd "$lab"
+          ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml --syntax-check
+          ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml
+          diff -ru "$GITHUB_WORKSPACE/netauto/lab/configs" netauto/lab/configs
+          ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml | tee recap-frr.txt
+          grep -q 'changed=0' recap-frr.txt
+          if grep -Eq 'changed=[1-9]' recap-frr.txt; then exit 1; fi
