@@ -15,8 +15,10 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 
 - [x] Definisi lab bootstrap dua router FRR dan Linux bridge privat disimpan sebagai YAML
 - [x] Konfigurasi startup FRR dirender dari inventori dan template Ansible
+- [x] Script preflight Docker, Containerlab, dan image lokal tersedia (read-only)
+- [x] Script pemeriksaan OSPF adjacency, route, dan ping tersedia serta diuji dengan mock
 - [ ] Deploy lab Containerlab pada WSL2 dan simpan bukti versi/runtime
-- [ ] Verifikasi OSPF adjacency, routing table, dan ping pada lab terisolasi
+- [ ] Verifikasi OSPF adjacency, routing table, dan ping pada lab terisolasi secara aktual
 - [ ] Tambahkan VLAN, trunk, routing antar-VLAN, dan routing keluar
 - [ ] Dokumentasikan konfigurasi dasar dan pengujian konektivitas aktual
 
@@ -27,8 +29,11 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - [x] Template Jinja2 dan playbook render lokal untuk konfigurasi FRR
 - [x] Playbook lokal tidak menghubungi perangkat; snapshot dibandingkan melalui unit test
 - [x] CI memeriksa inventori, template, topology safety, dan idempotensi render lokal
+- [x] Script backup konfigurasi FRR read-only dengan snapshot atomik dan manifest SHA-256
+- [x] Direktori backup privat dan dikecualikan dari Git
+- [ ] Jalankan backup pertama pada lab aktif dan simpan bukti privat
+- [ ] Prosedur restore diuji terpisah dengan review dan persetujuan operator
 - [ ] Playbook deployment yang dapat diulang tanpa efek samping setelah target virtual diverifikasi
-- [ ] Backup konfigurasi otomatis dan pemeriksaan integritas
 
 ## Fase 3: Pemantauan (rencana)
 
@@ -46,10 +51,13 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 
 ## Fase 5: Pengerasan dan kualitas
 
-- [ ] Deteksi penyimpangan konfigurasi
+- [x] Deteksi configuration drift berbasis baseline dan snapshot (offline comparison)
+- [x] Preflight dan runtime verification memiliki unit test dengan mock subprocess
+- [x] CI untuk tes inventori, render template, validasi topologi, backup, drift, dan runtime-check logic
+- [ ] Validasi drift terhadap konfigurasi aktual pada lab aktif
 - [ ] Pengerasan dasar (akses manajemen, port tidak terpakai)
-- [x] CI untuk tes inventori, render template, validasi topologi, dan idempotensi lokal
 - [ ] Linting playbook di CI
+- [ ] Alert untuk drift dan prosedur remediation yang memerlukan persetujuan operator
 
 ## Fase 6: Penyelesaian (Apr–Mei 2027)
 
@@ -60,5 +68,6 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 ## Catatan
 
 - Fase 1 memanfaatkan keterampilan konfigurasi router/switch dan VLAN; Ansible serta Prometheus dipelajari selama proyek.
-- CI hanya memvalidasi struktur YAML, konfigurasi render, dan idempotensi lokal. CI tidak menjalankan Containerlab atau membuktikan konektivitas.
+- CI hanya memvalidasi struktur YAML, konfigurasi render, dan logika script secara offline. CI tidak menjalankan Containerlab atau membuktikan konektivitas.
+- Backup dapat berisi data sensitif. Jangan commit backup mentah atau mengunggahnya ke issue publik.
 - Jangan mengubah perangkat aktif, jaringan host, DNS, atau layanan produksi sebagai bagian dari lab ini.
