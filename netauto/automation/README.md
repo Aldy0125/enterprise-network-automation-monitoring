@@ -1,11 +1,19 @@
 # Otomasi konfigurasi
 
-Komponen yang sudah tersedia berada di direktori utama repositori.
+Komponen otomasi yang tersedia:
 
 - [Inventori dan variabel perangkat](../../inventory/)
 - [Template Jinja2](../../templates/)
-- [Playbook lokal](../../playbooks/generate_config.yml)
-- [Contoh konfigurasi](../../output/)
-- [Tes inventori dan hasil render](../../tests/)
+- [Playbook render IOS-style lokal](../../playbooks/generate_config.yml)
+- [Playbook render FRR lokal](../../playbooks/render_frr_configs.yml)
+- [Contoh konfigurasi IOS-style](../../output/)
+- [Snapshot konfigurasi FRR](../lab/configs/)
+- [Tes inventori, render, backup, dan drift](../../tests/)
 
-Ikuti [panduan menjalankan prototipe](../../README.md#uji-tanpa-perangkat). Penyebaran dan pencadangan konfigurasi perangkat masih direncanakan. Simpan kredensial di luar repositori.
+## Backup dan drift detection
+
+Tooling backup FRR mengambil `show running-config` melalui Docker tanpa mengubah router. Snapshot disimpan lokal dengan izin terbatas dan tidak boleh di-commit. Drift checker membandingkan snapshot aktual dengan baseline hasil render Ansible.
+
+Ikuti [panduan backup dan drift detection](backup-and-drift.md) untuk perintah dan batas keamanan.
+
+**Status:** script dan unit test tersedia; backup runtime belum diambil karena lab belum di-deploy. Tidak ada restore otomatis atau remediation otomatis.

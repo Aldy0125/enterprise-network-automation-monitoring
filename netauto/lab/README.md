@@ -32,15 +32,17 @@ Jalankan dari root repository:
 
 ```sh
 python -m pip install -r requirements-test.txt
+python -m unittest discover -s tests -v
 python scripts/validate_topology.py
+python scripts/preflight_lab.py
 ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml --syntax-check
 ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml
 ./netauto/lab/build-switch.sh
 ```
 
-Perintah di atas memvalidasi YAML, merender file konfigurasi secara lokal, dan membangun image switch. Playbook menggunakan `connection: local`; tidak ada koneksi SSH ke router. Script build tidak menjalankan Containerlab.
+Preflight hanya membaca versi executable, status Docker daemon, dan keberadaan image lokal. Playbook menggunakan `connection: local`; tidak ada koneksi SSH ke router. Script build tidak menjalankan Containerlab.
 
-## Deployment runtime (belum dijalankan)
+## Deployment runtime (manual)
 
 Setelah memeriksa Docker/WSL, target lab, resource laptop, dan persetujuan operator, deployment manual dilakukan dengan:
 
@@ -49,25 +51,29 @@ containerlab deploy -t netauto/lab/enterprise.clab.yml
 containerlab inspect -t netauto/lab/enterprise.clab.yml
 ```
 
-Perintah deployment sengaja tidak dijalankan selama perubahan repository ini. CI hanya memvalidasi definisi topologi dan hasil render Ansible; CI tidak membuat container atau mengubah jaringan host.
+Perintah deployment tidak dijalankan oleh CI atau script preflight.
 
 ## Verifikasi runtime setelah deployment
 
-Periksa status OSPF dari masing-masing router:
+Jalankan pemeriksaan enam arah secara read-only:
 
 ```sh
-docker exec -it clab-enterprise-network-automation-router-core-01 vtysh -c "show ip ospf neighbor"
-docker exec -it clab-enterprise-network-automation-router-core-02 vtysh -c "show ip ospf neighbor"
+python scripts/verify_frr_lab.py
 ```
 
-Periksa tabel routing OSPF:
+Script memeriksa OSPF neighbor Full, route OSPF ke loopback peer, dan ping peer dari masing-masing router. Hasil yang diharapkan adalah `6/6 checks passed`. Unit test memakai mock dan tidak menggantikan verifikasi runtime di WSL2.
+
+Panduan rinci ada di [runtime preflight dan verifikasi](runtime-verification.md).
+
+## Backup dan drift
+
+Setelah lab aktif, ambil backup running-config:
 
 ```sh
-docker exec -it clab-enterprise-network-automation-router-core-01 vtysh -c "show ip route ospf"
-docker exec -it clab-enterprise-network-automation-router-core-02 vtysh -c "show ip route ospf"
+python scripts/backup_frr_configs.py
 ```
 
-Simpan output aktual dan waktu pengujian sebelum memperbarui dokumentasi hasil. Jangan menandai lab berhasil hanya berdasarkan keberadaan file konfigurasi.
+Folder backup bersifat privat dan dikecualikan dari Git. Bandingkan backup dengan baseline menggunakan `scripts/check_config_drift.py`. Lihat [panduan backup dan drift](../automation/backup-and-drift.md).
 
 ## Menghentikan lab
 
@@ -86,3 +92,4 @@ Bridge berada di namespace container switch sehingga akan ikut hilang bersama co
 - `configs/`: snapshot konfigurasi FRR yang dihasilkan oleh Ansible.
 - `build-switch.sh`: build image switch saja.
 - `validate-lab.sh`: validasi statis dan syntax check, tanpa deployment.
+- `runtime-verification.md`: prosedur preflight, deployment manual, verifikasi, backup, dan teardown.
