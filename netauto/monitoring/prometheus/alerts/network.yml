@@ -1,0 +1,11 @@
+groups:
+  - name: network-availability
+    rules:
+      - alert: RouterManagementUnreachable
+        expr: probe_success{job="blackbox-icmp"} == 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Router management endpoint is unreachable"
+          description: "ICMP probe failed for {{ $labels.node }} ({{ $labels.instance }}) for at least one minute."

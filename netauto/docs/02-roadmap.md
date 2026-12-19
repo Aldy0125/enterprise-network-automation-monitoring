@@ -31,18 +31,24 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - [x] CI memeriksa inventori, template, topology safety, dan idempotensi render lokal
 - [x] Script backup konfigurasi FRR read-only dengan snapshot atomik dan manifest SHA-256
 - [x] Direktori backup privat dan dikecualikan dari Git
+- [x] Verifier manifest SHA-256, allowlist file, symlink, dan permission snapshot
 - [ ] Jalankan backup pertama pada lab aktif dan simpan bukti privat
 - [ ] Prosedur restore diuji terpisah dengan review dan persetujuan operator
 - [ ] Playbook deployment yang dapat diulang tanpa efek samping setelah target virtual diverifikasi
 
-## Fase 3: Pemantauan (rencana)
+## Fase 3: Pemantauan
 
-- [ ] SNMP aktif pada perangkat virtual
-- [ ] Prometheus dan Grafana berjalan
-- [ ] Dashboard status interface dan trafik
-- [ ] Alert untuk link down diuji
+- [x] Compose stack Prometheus, Blackbox Exporter, dan Grafana dengan image tag eksplisit
+- [x] ICMP probe untuk management IP kedua router yang bersumber dari inventory
+- [x] Grafana datasource dan dashboard provisioning
+- [x] Rule Prometheus untuk router management yang tidak terjangkau
+- [x] Validator statis untuk keamanan Compose, target inventory, dashboard, dan alert
+- [ ] Deploy stack setelah lab aktif dan verifikasi Prometheus targets
+- [ ] Pastikan dashboard Grafana menampilkan probe aktual
+- [ ] Tambahkan SNMP/interface counters dan metrik trafik
+- [ ] Integrasikan Alertmanager dan notifikasi setelah kanal disetujui
 
-## Fase 4: Segmen IoT (rencana)
+## Fase 4: Segmen IoT
 
 - [ ] Broker MQTT di VLAN IOT
 - [ ] Sensor simulasi menerbitkan data
@@ -53,7 +59,7 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 
 - [x] Deteksi configuration drift berbasis baseline dan snapshot (offline comparison)
 - [x] Preflight dan runtime verification memiliki unit test dengan mock subprocess
-- [x] CI untuk tes inventori, render template, validasi topologi, backup, drift, dan runtime-check logic
+- [x] CI untuk tes inventori, render template, validasi topologi, backup, drift, monitoring, dan runtime-check logic
 - [ ] Validasi drift terhadap konfigurasi aktual pada lab aktif
 - [ ] Pengerasan dasar (akses manajemen, port tidak terpakai)
 - [ ] Linting playbook di CI
@@ -70,4 +76,5 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - Fase 1 memanfaatkan keterampilan konfigurasi router/switch dan VLAN; Ansible serta Prometheus dipelajari selama proyek.
 - CI hanya memvalidasi struktur YAML, konfigurasi render, dan logika script secara offline. CI tidak menjalankan Containerlab atau membuktikan konektivitas.
 - Backup dapat berisi data sensitif. Jangan commit backup mentah atau mengunggahnya ke issue publik.
+- Monitoring menggunakan external Docker network `enam-mgmt`; jalankan setelah Containerlab membuat network tersebut.
 - Jangan mengubah perangkat aktif, jaringan host, DNS, atau layanan produksi sebagai bagian dari lab ini.

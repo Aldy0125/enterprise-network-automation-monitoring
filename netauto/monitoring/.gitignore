@@ -1,0 +1,7 @@
+# Local Grafana credentials and environment overrides
+.env
+
+# Local runtime exports
+*.db
+*.sqlite
+*.log

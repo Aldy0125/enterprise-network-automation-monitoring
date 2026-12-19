@@ -1,6 +1,6 @@
 # Configuration backup dan drift detection
 
-Tooling ini menambahkan backup konfigurasi FRR yang bersifat read-only dan pemeriksaan perbedaan terhadap baseline hasil render Ansible.
+Tooling ini menambahkan backup konfigurasi FRR yang bersifat read-only, verifikasi integritas snapshot, dan pemeriksaan perbedaan terhadap baseline hasil render Ansible.
 
 > **Batas status:** script dan unit test sudah tersedia. Belum ada backup runtime yang diambil dari router karena lab Containerlab belum di-deploy. Jangan menganggap direktori backup berisi bukti konfigurasi aktual sampai perintah backup berhasil dijalankan pada lab aktif.
 
@@ -58,7 +58,24 @@ Script menggunakan direktori sementara dan baru mempublikasikan snapshot setelah
 - **Jangan commit, upload ke issue publik, atau membagikan backup mentah.**
 - Simpan salinan terenkripsi di lokasi privat sesuai kebijakan organisasi jika diperlukan.
 
-## 3. Periksa configuration drift
+## 3. Verifikasi integritas backup
+
+Periksa hash, daftar file, dan permission snapshot:
+
+```sh
+python scripts/verify_backup_manifest.py \
+  --backup-dir netauto/automation/backups/<TIMESTAMP>
+```
+
+Verifier memeriksa:
+- SHA-256 setiap file konfigurasi terhadap manifest.
+- Nama node dan nama file sesuai allowlist lab.
+- Tidak ada path traversal, symlink konfigurasi, atau file konfigurasi tambahan yang tidak tercatat.
+- Permission direktori `0700` dan file `0600` pada sistem POSIX.
+
+Exit code `0` berarti integritas dan pemeriksaan permission lulus. Exit code `1` berarti snapshot tidak valid atau ada file yang tidak sesuai. Verifier bersifat read-only dan tidak memperbaiki atau mengubah backup.
+
+## 4. Periksa configuration drift
 
 Bandingkan snapshot baseline FRR yang dihasilkan dari inventori/template dengan konfigurasi aktual hasil backup:
 
@@ -76,16 +93,6 @@ Hasil:
 Pemeriksaan mengabaikan komentar, baris kosong, pembungkus output FRR, dan urutan directive. Duplikasi tetap dihitung. Baris versi FRR diabaikan karena merupakan metadata runtime.
 
 Perbedaan adalah sinyal untuk ditinjau, bukan instruksi untuk langsung menimpa konfigurasi. Periksa konteks perubahan sebelum membuat playbook remediasi. Jangan menerapkan konfigurasi otomatis berdasarkan hasil drift tanpa review dan persetujuan.
-
-## 4. Validasi integritas backup
-
-Manifest menyimpan waktu pembuatan, sumber pengambilan, daftar router, nama file, dan SHA-256 setiap konfigurasi. Hitung ulang hash secara lokal bila ingin memeriksa integritas file:
-
-```sh
-sha256sum netauto/automation/backups/<TIMESTAMP>/*.conf
-```
-
-Cocokkan hasilnya dengan field `sha256` pada `manifest.json`.
 
 ## 5. Batasan
 

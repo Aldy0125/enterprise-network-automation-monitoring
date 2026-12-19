@@ -2,13 +2,13 @@
 
 Platform jaringan enterprise **virtual** yang dikonfigurasi secara otomatis dan dipantau secara bertahap, termasuk segmen IoT yang terisolasi. Proyek ini dibangun sebagai portofolio jaringan komputer dengan fokus pada Infrastructure as Code, otomasi konfigurasi, dan bukti pengujian yang dapat direproduksi.
 
-> **Status per 19 Desember 2026.** Inventori YAML, template Jinja2, playbook render lokal, definisi lab Containerlab dua router FRR, validator topologi, tooling backup/drift, runtime preflight, dan verifikasi OSPF/ping sudah tersedia di repository. **Lab belum di-deploy**; tidak ada bukti runtime OSPF, ping, VLAN, monitoring, atau IoT yang diklaim berhasil.
+> **Status per 19 Desember 2026.** Inventori YAML, template Jinja2, playbook render lokal, definisi lab Containerlab dua router FRR, validator topologi, tooling backup/drift, runtime preflight, OSPF verification, dan konfigurasi monitoring Prometheus/Grafana sudah tersedia. **Lab dan monitoring stack belum di-deploy**; tidak ada hasil runtime OSPF, ping, ICMP monitoring, VLAN, atau IoT yang diklaim berhasil.
 
 ## Tujuan
 
 1. Membangun topologi enterprise kecil dengan VLAN, routing antar-VLAN, dan segmentasi.
 2. Mengganti konfigurasi manual dengan **otomasi berbasis kode**: satu sumber kebenaran (YAML), template konfigurasi, dan deployment yang dapat diulang.
-3. Memantau kesehatan jaringan (interface, trafik, ketersediaan) dengan dashboard dan alert.
+3. Memantau kesehatan jaringan (availability, latency, interface, trafik) dengan dashboard dan alert.
 4. Menambahkan **segmen IoT** (broker MQTT dan sensor simulasi) yang terisolasi dengan kebijakan akses yang jelas.
 5. Mendokumentasikan semuanya sehingga orang lain dapat mereproduksi lab ini.
 
@@ -18,6 +18,7 @@ Platform jaringan enterprise **virtual** yang dikonfigurasi secara otomatis dan 
 - Ini bukan sistem produksi. Skala dan kinerja yang dilaporkan hanya berlaku untuk lab ini.
 - Containerlab menggunakan Docker pada Linux/WSL2. Deployment runtime harus diuji pada laptop sebelum status lab dapat dinyatakan aktif.
 - Lab awal memakai dua router FRR dan Linux bridge privat. Bridge tersebut bukan switch Cisco dan belum menyediakan VLAN/SVI.
+- Monitoring tahap awal hanya menguji ICMP reachability dan latency management IP. SNMP/interface counters belum tersedia.
 - Tidak ada deployment, perubahan DNS/hosting, atau konfigurasi perangkat aktif yang dilakukan oleh GitHub Actions atau script preflight.
 - Backup dan verifikasi runtime hanya berjalan setelah lab aktif; unit test menggunakan mock dan tidak menggantikan pengujian jaringan sebenarnya.
 
@@ -31,6 +32,7 @@ Platform jaringan enterprise **virtual** yang dikonfigurasi secara otomatis dan 
 | [Panduan lab Containerlab](netauto/lab/README.md) | Persiapan, deployment manual, verifikasi, dan teardown |
 | [Runtime preflight dan verifikasi](netauto/lab/runtime-verification.md) | Pemeriksaan Docker, Containerlab, OSPF, route, dan ping |
 | [Backup dan drift detection](netauto/automation/backup-and-drift.md) | Backup privat, manifest SHA-256, dan perbandingan konfigurasi |
+| [Monitoring stack](netauto/monitoring/README.md) | Prometheus, Blackbox Exporter, Grafana, dashboard, dan alert rule |
 | [ADR-0001](netauto/docs/decisions/ADR-0001-platform-lab.md) | Keputusan platform lab |
 
 ## Uji offline tanpa perangkat
@@ -42,9 +44,10 @@ python -m pip install -r requirements-test.txt
 python -m compileall -q scripts tests
 python -m unittest discover -s tests -v
 python scripts/validate_topology.py
+python scripts/validate_monitoring.py
 ```
 
-Tes memeriksa inventori, konflik alamat IP/VLAN, hasil render Jinja2, struktur topologi Containerlab, isolasi bridge, backup atomik, izin file, normalisasi drift, preflight read-only, dan logika verifikasi OSPF/ping. Test runtime memakai mock subprocess; tidak membuat container dan tidak menghubungi perangkat.
+Tes memeriksa inventori, konflik alamat IP/VLAN, hasil render Jinja2, struktur topologi Containerlab, isolasi bridge, backup atomik, izin file, normalisasi drift, preflight read-only, logika verifikasi OSPF/ping, serta konsistensi Prometheus/Grafana. Test runtime memakai mock subprocess; tidak membuat container dan tidak menghubungi perangkat.
 
 ## Dua alur inventori
 
@@ -89,9 +92,10 @@ Setelah lab aktif, ambil snapshot konfigurasi:
 
 ```sh
 python scripts/backup_frr_configs.py
+python scripts/verify_backup_manifest.py --backup-dir netauto/automation/backups/<TIMESTAMP>
 ```
 
-Backup disimpan lokal di `netauto/automation/backups/`, dengan manifest SHA-256, izin direktori `0700`, dan izin file `0600` pada sistem POSIX. Folder ini dikecualikan dari Git; konfigurasi mentah jangan di-commit.
+Backup disimpan lokal di `netauto/automation/backups/`, dengan manifest SHA-256, izin direktori `0700`, dan izin file `0600` pada sistem POSIX. Verifikasi snapshot dengan `scripts/verify_backup_manifest.py`. Folder ini dikecualikan dari Git; konfigurasi mentah jangan di-commit.
 
 Bandingkan snapshot dengan baseline hasil render:
 
@@ -103,6 +107,23 @@ python scripts/check_config_drift.py \
 
 Drift adalah sinyal untuk review, bukan perintah remediation. Tidak ada restore atau perubahan konfigurasi otomatis. Baca [panduan backup dan drift](netauto/automation/backup-and-drift.md).
 
+## Monitoring Prometheus dan Grafana
+
+Monitoring tahap awal menggunakan Prometheus, Blackbox Exporter, dan Grafana untuk ICMP availability serta latency kedua router. Dashboard dan alert rule diprovisikan dari file Git. Container monitoring bergabung ke external Docker network `enam-mgmt`; dashboard dan Prometheus hanya bind ke `127.0.0.1`.
+
+Stack belum dijalankan. Deployment hanya setelah lab aktif, file `.env` lokal dibuat dengan password Grafana yang kuat, dan `docker compose config --quiet` lulus.
+
+```sh
+python scripts/validate_monitoring.py
+cd netauto/monitoring
+cp .env.example .env
+# Ganti password contoh sebelum menjalankan stack.
+docker compose config --quiet
+docker compose up -d
+```
+
+Lihat [monitoring runbook](netauto/monitoring/README.md). Saat ini belum ada SNMP, interface counters, Alertmanager, atau notifikasi eksternal.
+
 ## Hasil uji otomatis historis
 
 Pada [pengujian 18 Desember 2026](https://github.com/Aldy0125/enterprise-network-automation-monitoring/actions/runs/50265671136), tujuh tes Python awal lulus. Ansible Core 2.20.12 berjalan di Linux dengan salinan proyek tanpa folder output awal.
@@ -113,7 +134,7 @@ Pada [pengujian 18 Desember 2026](https://github.com/Aldy0125/enterprise-network
 | Semua perangkat | Hasil dua router dan satu switch identik dengan file yang disimpan di Git |
 | Semua perangkat dijalankan ulang | Ketiga host mencatat `changed=0` dan `failed=0` |
 
-Workflow [GitHub Actions](.github/workflows/check-configs.yml) kini mengompilasi script, menjalankan unit test offline, memvalidasi topologi, dan memeriksa syntax serta idempotensi render Ansible. CI tidak menjalankan Containerlab atau membuktikan konektivitas jaringan.
+Workflow [GitHub Actions](.github/workflows/check-configs.yml) mengompilasi script, menjalankan unit test offline, memvalidasi topologi dan konfigurasi monitoring, serta memeriksa syntax dan idempotensi render Ansible. CI tidak menjalankan Containerlab atau membuktikan konektivitas jaringan.
 
 ## Lab virtual Containerlab
 
@@ -132,7 +153,7 @@ Segmen data menggunakan OSPF Area 0 pada konfigurasi startup. Ini adalah rancang
 
 - **Jaringan:** Containerlab, FRRouting, Linux bridge; VLAN, OSPF, dan ACL sebagai tahap lanjutan.
 - **Otomasi:** Ansible, Jinja2, Python.
-- **Pemantauan (rencana):** SNMP, Prometheus, Grafana.
+- **Pemantauan:** Prometheus, Blackbox Exporter, Grafana (ICMP tahap awal).
 - **IoT (rencana):** MQTT (Mosquitto), sensor simulasi Python.
 - **Kualitas:** PyYAML/Jinja2, unittest, Ansible syntax/render/idempotence, GitHub Actions.
 
@@ -143,9 +164,11 @@ Segmen data menggunakan OSPF Area 0 pada konfigurasi startup. Ini adalah rancang
 - [x] Definisi topologi Containerlab dan startup config FRR
 - [x] Tooling backup privat dan pemeriksaan drift (unit-tested)
 - [x] Script preflight dan runtime verification (unit-tested)
+- [x] Konfigurasi monitoring ICMP Prometheus/Grafana dan dashboard provisioning (static-tested)
 - [ ] Deployment lab serta verifikasi OSPF dan konektivitas aktual
+- [ ] Deploy monitoring dan verifikasi Prometheus targets serta Grafana dashboard
+- [ ] SNMP/interface counters, Alertmanager, dan notifikasi
 - [ ] VLAN, trunk, routing antar-VLAN, dan routing keluar
-- [ ] Monitoring, backup runtime terjadwal, dan prosedur restore
 - [ ] Segmen IoT dan ACL
 - [ ] Dokumentasi akhir, demo, dan hasil ukur
 

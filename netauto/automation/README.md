@@ -12,8 +12,8 @@ Komponen otomasi yang tersedia:
 
 ## Backup dan drift detection
 
-Tooling backup FRR mengambil `show running-config` melalui Docker tanpa mengubah router. Snapshot disimpan lokal dengan izin terbatas dan tidak boleh di-commit. Drift checker membandingkan snapshot aktual dengan baseline hasil render Ansible.
+Tooling backup FRR mengambil `show running-config` melalui Docker tanpa mengubah router. Snapshot disimpan lokal dengan izin terbatas, diverifikasi dengan manifest SHA-256, dan tidak boleh di-commit. Drift checker membandingkan snapshot aktual dengan baseline hasil render Ansible.
 
-Ikuti [panduan backup dan drift detection](backup-and-drift.md) untuk perintah dan batas keamanan.
+Ikuti [panduan backup dan drift detection](backup-and-drift.md) untuk perintah, verifikasi integritas, dan batas keamanan.
 
 **Status:** script dan unit test tersedia; backup runtime belum diambil karena lab belum di-deploy. Tidak ada restore otomatis atau remediation otomatis.
