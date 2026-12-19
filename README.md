@@ -1,31 +1,34 @@
 # Enterprise Network Automation & Monitoring Platform
 
-Platform jaringan enterprise **virtual** yang dikonfigurasi secara otomatis dan dipantau secara terus-menerus, termasuk satu segmen IoT yang terisolasi. Dibangun sendiri sebagai proyek portofolio jaringan komputer.
+Platform jaringan enterprise **virtual** yang dikonfigurasi secara otomatis dan dipantau secara bertahap, termasuk segmen IoT yang terisolasi. Proyek ini dibangun sebagai portofolio jaringan komputer dengan fokus pada Infrastructure as Code, otomasi konfigurasi, dan bukti pengujian yang dapat direproduksi.
 
-> **Status per 18 Desember 2026.** Prototipe otomasi lokal untuk dua router dan satu switch. Inventori YAML dan template Jinja2 menghasilkan tiga contoh konfigurasi. Pemilihan platform lab, pengujian konektivitas, deployment, pemantauan dan integrasi IoT masih terbuka.
+> **Status per 19 Desember 2026.** Inventori YAML, template Jinja2, dan playbook Ansible lokal sudah menghasilkan contoh konfigurasi. Platform lab telah dipilih: Containerlab + FRRouting 10.7.1. Definisi lab dua router dan Linux bridge privat, template FRR, validator topologi, dan pemeriksaan CI sudah ditambahkan. **Lab belum di-deploy**; konektivitas, OSPF adjacency, VLAN, monitoring, dan IoT belum diklaim berhasil.
 
 ## Tujuan
 
-1. Membangun topologi enterprise kecil (edge, core, access) dengan VLAN, routing antar-VLAN, dan segmentasi.
+1. Membangun topologi enterprise kecil dengan VLAN, routing antar-VLAN, dan segmentasi.
 2. Mengganti konfigurasi manual dengan **otomasi berbasis kode**: satu sumber kebenaran (YAML), template konfigurasi, dan deployment yang dapat diulang.
 3. Memantau kesehatan jaringan (interface, trafik, ketersediaan) dengan dashboard dan alert.
 4. Menambahkan **segmen IoT** (broker MQTT dan sensor simulasi) yang terisolasi dengan kebijakan akses yang jelas.
 5. Mendokumentasikan semuanya sehingga orang lain dapat mereproduksi lab ini.
 
-## Batasan (dinyatakan sejak awal)
+## Batasan
 
-- Seluruh lab berjalan di **lingkungan virtual** pada satu laptop; tidak ada perangkat fisik.
+- Lab berjalan pada lingkungan virtual di satu laptop; tidak ada perangkat fisik.
 - Ini bukan sistem produksi. Skala dan kinerja yang dilaporkan hanya berlaku untuk lab ini.
-- Pilihan platform lab (GNS3, EVE-NG, Containerlab, dan lainnya) belum diputuskan; lihat [ADR-0001](netauto/docs/decisions/ADR-0001-platform-lab.md).
+- Containerlab menggunakan Docker pada Linux/WSL2. Deployment runtime harus diuji pada laptop sebelum status lab dapat dinyatakan aktif.
+- Lab awal memakai dua router FRR dan Linux bridge privat. Bridge tersebut bukan switch Cisco dan belum menyediakan VLAN/SVI.
+- Tidak ada deployment, perubahan DNS/hosting, atau konfigurasi perangkat aktif yang dilakukan melalui perubahan repository ini.
 
 ## Dokumen
 
 | Dokumen | Isi |
 |---|---|
-| [docs/00-ringkasan-proyek.md](netauto/docs/00-ringkasan-proyek.md) | Garis besar proyek untuk mentor: masalah, ruang lingkup, ukuran keberhasilan |
-| [docs/01-arsitektur-dan-ip-plan.md](netauto/docs/01-arsitektur-dan-ip-plan.md) | Topologi logis, VLAN, dan rencana alamat IP |
-| [docs/02-roadmap.md](netauto/docs/02-roadmap.md) | Fase kerja dan daftar periksa |
-| [docs/decisions/](netauto/docs/decisions/) | Catatan keputusan teknis (ADR) |
+| [Ringkasan proyek](netauto/docs/00-ringkasan-proyek.md) | Masalah, ruang lingkup, dan ukuran keberhasilan |
+| [Arsitektur dan IP plan](netauto/docs/01-arsitektur-dan-ip-plan.md) | Lab bootstrap, VLAN target, dan rencana alamat IP |
+| [Roadmap](netauto/docs/02-roadmap.md) | Fase kerja dan daftar periksa |
+| [Panduan lab Containerlab](netauto/lab/README.md) | Persiapan, verifikasi, deployment manual, dan teardown |
+| [ADR-0001](netauto/docs/decisions/ADR-0001-platform-lab.md) | Keputusan platform lab |
 
 ## Uji tanpa perangkat
 
@@ -34,13 +37,33 @@ Jalankan dari direktori utama proyek dengan Python 3.10 atau lebih baru. Gunakan
 ```sh
 python -m pip install -r requirements-test.txt
 python -m unittest discover -s tests -v
+python scripts/validate_topology.py
 ```
 
-Tes membaca [inventori](inventory/hosts.yml) dan [variabel tiap perangkat](inventory/host_vars/), memeriksa konflik alamat IP dan VLAN manajemen, lalu merender [template](templates/) di memori. Hasilnya harus sesuai dengan ketiga file di [output/](output/). Tes ini tidak menjalankan Ansible dan tidak menghubungi perangkat.
+Tes memeriksa inventori, konflik alamat IP/VLAN, hasil render Jinja2, struktur topologi Containerlab, isolasi bridge, alamat manajemen, OSPF router ID, dan konfigurasi FRR. Pengujian ini bersifat statis; tidak membuat container dan tidak menghubungi perangkat.
 
-### Hasil uji otomatis
+## Dua alur inventori
 
-Pada [pengujian 18 Desember 2026](https://github.com/Aldy0125/enterprise-network-automation-monitoring/actions/runs/50265671136), ketujuh tes Python lulus. Ansible Core 2.20.12 berjalan di Linux dengan salinan proyek tanpa folder output awal.
+| Inventori | Tujuan | Eksekusi |
+|---|---|---|
+| `inventory/hosts.yml` | Contoh render konfigurasi IOS-style untuk dua router dan satu switch | Lokal, tanpa koneksi perangkat |
+| `inventory/lab_hosts.yml` | Render startup config FRR untuk dua router Containerlab | Lokal, tanpa koneksi SSH |
+
+Contoh konfigurasi IOS-style tetap disimpan untuk demonstrasi template umum. Lab virtual yang baru menggunakan FRR dan Linux bridge. Keduanya merupakan alur terpisah dan tidak boleh dianggap sebagai konfigurasi yang sudah diterapkan ke perangkat.
+
+### Render konfigurasi FRR
+
+```sh
+ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml --syntax-check
+ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml
+git diff -- netauto/lab/configs/
+```
+
+Playbook menggunakan `connection: local`. File hasil render berada di [netauto/lab/configs](netauto/lab/configs/), dan menjadi startup config untuk topologi Containerlab.
+
+## Hasil uji otomatis historis
+
+Pada [pengujian 18 Desember 2026](https://github.com/Aldy0125/enterprise-network-automation-monitoring/actions/runs/50265671136), tujuh tes Python awal lulus. Ansible Core 2.20.12 berjalan di Linux dengan salinan proyek tanpa folder output awal.
 
 | Skenario | Hasil |
 |---|---|
@@ -48,51 +71,44 @@ Pada [pengujian 18 Desember 2026](https://github.com/Aldy0125/enterprise-network
 | Semua perangkat | Hasil dua router dan satu switch identik dengan file yang disimpan di Git |
 | Semua perangkat dijalankan ulang | Ketiga host mencatat `changed=0` dan `failed=0` |
 
-[Workflow pemeriksaan](.github/workflows/check-configs.yml) berjalan pada push ke `main` dan pull request. Hasil ini memverifikasi pembuatan file secara lokal. Konektivitas, penerapan konfigurasi ke perangkat, dan status jaringan belum diuji.
+Workflow [GitHub Actions](.github/workflows/check-configs.yml) juga memeriksa topology validator dan render FRR pada pull request. Pemeriksaan CI tidak menjalankan Containerlab, tidak menguji OSPF adjacency, dan tidak menyentuh jaringan host.
 
-## Buat ulang konfigurasi
+## Lab virtual Containerlab
 
-Gunakan Linux atau WSL dengan Ansible Core terpasang. Dari direktori utama proyek, jalankan perintah berikut.
+Keputusan platform menggunakan Containerlab 0.80+ dan image FRRouting `quay.io/frrouting/frr:containerlab-10.7.1`. Node switch adalah Alpine container dengan Linux bridge pada network namespace sendiri; tidak memerlukan bridge yang dibuat di host.
 
-```sh
-ansible-playbook -i inventory/hosts.yml playbooks/generate_config.yml --syntax-check
-ansible-playbook -i inventory/hosts.yml playbooks/generate_config.yml
-git diff -- output/
-```
+Panduan lengkap, persyaratan, dan perintah runtime ada di [netauto/lab/README.md](netauto/lab/README.md). Perintah deployment pada panduan belum dijalankan dalam perubahan ini.
 
-Playbook menulis file konfigurasi lokal. Untuk memperbarui switch saja, tambahkan `--limit switches` pada perintah kedua. Tinjau perubahan file sebelum menyimpannya di Git. Jika mengubah IP atau nama perangkat, perbarui data YAML terlebih dahulu, buat ulang konfigurasi, lalu jalankan tes kembali.
+Alamat awal lab:
 
-| Perangkat | Alamat inventori | Alamat di konfigurasi |
-|---|---|---|
-| router-core-01 | 192.168.1.1 | Gi0/1 192.168.1.254/24, Loopback0 10.255.255.1/32 |
-| router-core-02 | 192.168.2.1 | Gi0/1 192.168.2.254/24, Loopback0 10.255.255.2/32 |
-| switch-access-01 | 192.168.1.10 | VLAN 10 192.168.1.10/24 |
+| Perangkat | Management | Data plane | Loopback |
+|---|---|---|---|
+| router-core-01 | 172.31.240.11/24 | 10.254.0.1/29 | 10.255.0.1/32 |
+| router-core-02 | 172.31.240.12/24 | 10.254.0.2/29 | 10.255.0.2/32 |
 
-Alamat inventori router berbeda dari alamat Gi0/1. Prototipe lokal tidak menguji apakah alamat tersebut dapat dijangkau. [Rancangan IP lab](netauto/docs/01-arsitektur-dan-ip-plan.md) menggunakan subnet lain. Selaraskan keduanya sebelum menghubungkan perangkat virtual.
+Segmen data menggunakan OSPF Area 0 pada konfigurasi startup. Ini adalah rancangan konfigurasi, bukan hasil pengujian runtime.
 
-## Teknologi yang direncanakan
+## Teknologi
 
-Belum final; setiap pilihan dicatat sebagai keputusan di `netauto/docs/decisions/`.
-
-- **Jaringan:** VLAN, routing antar-VLAN, OSPF, ACL
-- **Otomasi:** Ansible, template Jinja2, Python (Netmiko/NAPALM jika perlu)
-- **Pemantauan:** SNMP, Prometheus, Grafana (alternatif: LibreNMS atau Zabbix)
-- **IoT:** MQTT (Mosquitto), sensor simulasi dengan Python
-- **Kualitas:** linting dan pengujian render template di CI
+- **Jaringan:** Containerlab, FRRouting, Linux bridge; VLAN, OSPF, dan ACL sebagai tahap lanjutan.
+- **Otomasi:** Ansible, Jinja2, Python.
+- **Pemantauan (rencana):** SNMP, Prometheus, Grafana.
+- **IoT (rencana):** MQTT (Mosquitto), sensor simulasi Python.
+- **Kualitas:** PyYAML/Jinja2 tests, Ansible syntax/render/idempotence, GitHub Actions.
 
 ## Roadmap singkat
 
-- [ ] Fase 0: repositori, dokumen, keputusan platform lab
-- [ ] Fase 1: topologi dan konfigurasi dasar manual yang terdokumentasi
-- [ ] Fase 2: sumber kebenaran dan otomasi konfigurasi
-- [ ] Fase 3: pemantauan dan alert
-- [ ] Fase 4: segmen IoT
-- [ ] Fase 5: pengerasan, deteksi penyimpangan konfigurasi, CI
-- [ ] Fase 6: dokumentasi akhir dan demo
+- [x] Fondasi repository, dokumen, dan keputusan platform lab
+- [x] Inventori dan render konfigurasi lokal
+- [x] Definisi topologi Containerlab dan startup config FRR
+- [ ] Deployment lab serta verifikasi OSPF dan konektivitas
+- [ ] VLAN, trunk, routing antar-VLAN, dan routing keluar
+- [ ] Backup otomatis dan monitoring
+- [ ] Segmen IoT dan ACL
+- [ ] Dokumentasi akhir, demo, dan hasil ukur
 
-Rincian ada di [docs/02-roadmap.md](netauto/docs/02-roadmap.md).
+Rincian ada di [netauto/docs/02-roadmap.md](netauto/docs/02-roadmap.md).
 
 ## Lisensi
 
-MIT. Lihat [LICENSE](netauto/LICENSE).
-
+MIT. Lihat [netauto/LICENSE](netauto/LICENSE).
