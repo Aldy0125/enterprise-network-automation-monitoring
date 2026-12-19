@@ -1,0 +1,56 @@
+name: enterprise-network-automation
+
+mgmt:
+  network: enam-mgmt
+  ipv4-subnet: 172.31.240.0/24
+
+topology:
+  nodes:
+    router-core-01:
+      kind: frr
+      image: quay.io/frrouting/frr:containerlab-10.7.1
+      mgmt-ipv4: 172.31.240.11
+      startup-config: configs/router-core-01/frr.conf
+      enforce-startup-config: true
+      daemons:
+        - ospfd
+      privileged: false
+      cap-add:
+        - NET_ADMIN
+        - NET_RAW
+      memory: 512MB
+      cpu: 1
+
+    router-core-02:
+      kind: frr
+      image: quay.io/frrouting/frr:containerlab-10.7.1
+      mgmt-ipv4: 172.31.240.12
+      startup-config: configs/router-core-02/frr.conf
+      enforce-startup-config: true
+      daemons:
+        - ospfd
+      privileged: false
+      cap-add:
+        - NET_ADMIN
+        - NET_RAW
+      memory: 512MB
+      cpu: 1
+
+    switch-access-01:
+      kind: linux
+      image: local/enam-l2-switch:0.1.0
+      network-mode: none
+      privileged: false
+      cap-add:
+        - NET_ADMIN
+      memory: 64MB
+      cpu: 0.25
+
+    br0|switch-access-01:
+      kind: bridge
+      network-mode: container:switch-access-01
+      startup-delay: 2
+
+  links:
+    - endpoints: ["router-core-01:eth1", "br0|switch-access-01:r1eth1"]
+    - endpoints: ["router-core-02:eth1", "br0|switch-access-01:r2eth1"]
