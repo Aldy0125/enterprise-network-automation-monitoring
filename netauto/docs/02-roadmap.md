@@ -31,6 +31,7 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - [x] CI memeriksa inventori, template, topology safety, dan idempotensi render lokal
 - [x] Script backup konfigurasi FRR read-only dengan snapshot atomik dan manifest SHA-256
 - [x] Direktori backup privat dan dikecualikan dari Git
+- [x] Verifier manifest SHA-256, allowlist file, symlink, dan permission snapshot
 - [ ] Jalankan backup pertama pada lab aktif dan simpan bukti privat
 - [ ] Prosedur restore diuji terpisah dengan review dan persetujuan operator
 - [ ] Playbook deployment yang dapat diulang tanpa efek samping setelah target virtual diverifikasi

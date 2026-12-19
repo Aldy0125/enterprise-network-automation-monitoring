@@ -92,9 +92,10 @@ Setelah lab aktif, ambil snapshot konfigurasi:
 
 ```sh
 python scripts/backup_frr_configs.py
+python scripts/verify_backup_manifest.py --backup-dir netauto/automation/backups/<TIMESTAMP>
 ```
 
-Backup disimpan lokal di `netauto/automation/backups/`, dengan manifest SHA-256, izin direktori `0700`, dan izin file `0600` pada sistem POSIX. Folder ini dikecualikan dari Git; konfigurasi mentah jangan di-commit.
+Backup disimpan lokal di `netauto/automation/backups/`, dengan manifest SHA-256, izin direktori `0700`, dan izin file `0600` pada sistem POSIX. Verifikasi snapshot dengan `scripts/verify_backup_manifest.py`. Folder ini dikecualikan dari Git; konfigurasi mentah jangan di-commit.
 
 Bandingkan snapshot dengan baseline hasil render:
 
