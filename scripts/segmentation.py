@@ -144,3 +144,8 @@ def svi_config(data):
         lines.extend([f"interface Vlan{row['id']}", f" description {row['zone']}",
                       f" ip address {row['gateway']} {mask}", " shutdown", "!"])
     return "\n".join(lines)
+
+
+def wildcard(cidr):
+    net = IPv4Network(cidr)
+    return f"{net.network_address} {net.hostmask}"

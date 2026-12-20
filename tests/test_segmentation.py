@@ -110,3 +110,6 @@ class PolicyTests(unittest.TestCase):
         out = policy.svi_config(self.data)
         self.assertNotIn("Vlan99", out)
         self.assertEqual(out.count(" shutdown"), 5)
+
+    def test_wildcard_mask(self):
+        self.assertEqual(policy.wildcard("10.10.20.128/26"), "10.10.20.128 0.0.0.63")
