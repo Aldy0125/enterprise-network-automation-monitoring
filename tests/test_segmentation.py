@@ -145,3 +145,8 @@ class PolicyTests(unittest.TestCase):
         out = policy.access_config(self.data, {"1": "MGMT", "2": "TRUNK"})
         self.assertEqual(out.count(" shutdown"), 22)
         self.assertNotIn("0/2\n", out)
+
+    def test_trunk(self):
+        out = policy.trunk_config(self.data, {"24": "TRUNK"})
+        self.assertIn("allowed vlan 10,20,30,40,50\n", out)
+        self.assertNotIn("99", out)

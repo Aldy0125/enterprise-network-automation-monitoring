@@ -218,3 +218,13 @@ def access_config(data, assigned):
             lines.append(" shutdown")
         lines.append("!")
     return "\n".join(lines)
+
+
+def trunk_config(data, assigned):
+    allowed = ",".join(str(row["id"]) for row in capacity(data))
+    lines = []
+    for slot, role in ports(data, assigned).items():
+        if role == "TRUNK":
+            lines.extend([f"interface GigabitEthernet0/{slot}", " switchport mode trunk",
+                          f" switchport trunk allowed vlan {allowed}", " switchport nonegotiate", "!"])
+    return "\n".join(lines)
