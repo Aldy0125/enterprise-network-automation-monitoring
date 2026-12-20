@@ -57,4 +57,11 @@ def validate(data):
         gateway = entry["gateway"]
         if not isinstance(gateway, str) or not network.network_address < IPv4Address(gateway) < network.broadcast_address:
             raise ValueError(f"{name}: unusable gateway")
+    for alias, spec in services.items():
+        if alias == "any" or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", alias):
+            raise ValueError("invalid service name")
+        if not isinstance(spec, list) or len(spec) != 2 or spec[0] not in ("tcp", "udp"):
+            raise ValueError(f"{alias}: expected transport and port")
+        if type(spec[1]) is not int or not 1 <= spec[1] <= 65535:
+            raise ValueError(f"{alias}: invalid port")
     return data

@@ -51,3 +51,8 @@ class PolicyTests(unittest.TestCase):
         self.vlans["MGMT"]["gateway"] = "10.10.10.255"
         with self.assertRaisesRegex(ValueError, "unusable"):
             policy.validate(self.data)
+
+    def test_overflow(self):
+        self.data["services"]["ntp"][1] = 65536
+        with self.assertRaisesRegex(ValueError, "invalid port"):
+            policy.validate(self.data)
