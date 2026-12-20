@@ -203,3 +203,7 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(policy.main(["--plan", "missing.json"]), 2)
         self.assertIn("deny", out.getvalue())
         self.assertIn("Invalid plan", err.getvalue())
+
+    def test_documentation(self):
+        readme = policy.DEFAULT.with_name("README.md").read_text(encoding="utf-8")
+        self.assertIn(policy.review(self.data), readme)
