@@ -29,3 +29,11 @@ class MonitorCLI(unittest.TestCase):
             self.assertEqual(code, 0)
             collect.assert_called_once_with(rounds=3)
             self.assertIn("LAB", text)
+
+    def test_replay(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "sample.json"
+            path.write_text(self.invoke("--format", "json")[1])
+            self.assertEqual(self.invoke("--input", str(path))[1], self.invoke()[1])
+            path.write_bytes(b"x" * 262145)
+            self.assertIn("256 KiB", self.invoke("--input", str(path))[2])

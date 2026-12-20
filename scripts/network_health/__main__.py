@@ -13,6 +13,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--demo", action="store_true", help="use synthetic data (default)")
+    mode.add_argument("--input", type=Path, help="replay a JSON capture without contacting routers")
     mode.add_argument("--live", action="store_true", help="ping the two isolated FRR peers")
     parser.add_argument("--rounds", type=int)
     parser.add_argument("--count", type=int)
@@ -24,7 +25,15 @@ def main(argv=None):
                    if getattr(args, key) is not None}
         if options and not args.live:
             raise ValueError("probe options require --live")
-        if args.live:
+        if args.input:
+            if not args.input.is_file():
+                raise ValueError("expected a capture file")
+            with args.input.open("rb") as stream:
+                raw = stream.read(262145)
+            if len(raw) > 262144:
+                raise ValueError("capture exceeds 256 KiB")
+            data = reports.replay(raw.decode("utf-8"))
+        elif args.live:
             data = reports.report(probe.collect(**options), "lab")
         else:
             data = reports.report(probe.demo(), "demo")
