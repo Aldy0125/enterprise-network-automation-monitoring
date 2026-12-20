@@ -31,3 +31,8 @@ class HealthTests(unittest.TestCase):
             (3, 3, None, "unknown"), (3, 3, 0, "healthy")
         ]:
             self.assertEqual(core.state(core.Sample(R1, sent, replies, delay)), expected)
+
+    def test_weighted(self):
+        rows = core.summarize([core.Sample(R1, 1, 0), core.Sample(R1, 9, 9, 2)])
+        self.assertEqual(rows[0]["loss_pct"], 10)
+        self.assertEqual(rows[0]["latest"], "healthy")

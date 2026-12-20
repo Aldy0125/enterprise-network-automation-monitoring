@@ -55,3 +55,17 @@ def state(sample, threshold=50.0):
     if sample.loss or (sample.avg_ms is not None and sample.avg_ms >= threshold):
         return "degraded"
     return "unknown" if sample.avg_ms is None else "healthy"
+
+
+def summarize(samples, threshold=50.0):
+    rows = []
+    for node, peer in ROUTERS.items():
+        group = [sample for sample in samples if sample.node == node]
+        if not group:
+            continue
+        sent = sum(s.sent for s in group)
+        received = sum(s.received for s in group)
+        rows.append({"node": node, "peer": peer["peer_loopback"], "probes": len(group),
+                     "sent": sent, "received": received, "loss_pct": 100 * (sent - received) / sent,
+                     "latest": state(group[-1], threshold)})
+    return rows
