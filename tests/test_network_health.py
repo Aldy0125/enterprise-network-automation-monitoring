@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.network_health import core
+from scripts.network_health import core, probe
 
 R1, R2 = core.ROUTERS
 
@@ -64,3 +64,10 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(core.transitions(samples), [
             {"sample": 3, "node": R1, "before": "down", "after": "healthy"}
         ])
+
+    def test_target(self):
+        self.assertEqual(probe.command(R1, 3)[-1], "10.255.0.2")
+        with self.assertRaises(ValueError):
+            probe.command("other", 2)
+        with self.assertRaises(ValueError):
+            probe.command(R2, 11)
