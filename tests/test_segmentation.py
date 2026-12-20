@@ -181,3 +181,8 @@ class PolicyTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 self.data["services"]["dns-udp"] = value
                 policy.validate(self.data)
+
+    def test_ordering(self):
+        baseline = [fn(self.data) for fn in (policy.acl_config, policy.review, policy.svi_config)]
+        self.data["vlans"] = dict(reversed(list(self.vlans.items())))
+        self.assertEqual(baseline, [fn(self.data) for fn in (policy.acl_config, policy.review, policy.svi_config)])
