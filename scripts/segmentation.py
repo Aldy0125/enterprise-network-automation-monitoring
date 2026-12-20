@@ -66,6 +66,10 @@ def validate(data):
             raise ValueError(f"{alias}: invalid port")
     if len(set(map(tuple, services.values()))) != len(services):
         raise ValueError("duplicate service tuple")
+    expected = {"dns-udp": ["udp", 53], "dns-tcp": ["tcp", 53], "ntp": ["udp", 123],
+                "mqtt-tls": ["tcp", 8883], "https": ["tcp", 443]}
+    if any(services[name] != spec for name, spec in expected.items() if name in services):
+        raise ValueError("named service outside baseline")
     routed = set(vlans) - {"UNUSED"}
     for source, destinations in grants.items():
         if source not in routed or not isinstance(destinations, dict):

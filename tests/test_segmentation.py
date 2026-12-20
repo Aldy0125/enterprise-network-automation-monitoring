@@ -207,3 +207,9 @@ class PolicyTests(unittest.TestCase):
     def test_documentation(self):
         readme = policy.DEFAULT.with_name("README.md").read_text(encoding="utf-8")
         self.assertIn(policy.review(self.data), readme)
+
+    def test_service_name_swap(self):
+        services = self.data["services"]
+        services["ntp"], services["mqtt-tls"] = services["mqtt-tls"], services["ntp"]
+        with self.assertRaisesRegex(ValueError, "named service"):
+            policy.validate(self.data)
