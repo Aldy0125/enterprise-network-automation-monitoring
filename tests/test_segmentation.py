@@ -113,3 +113,8 @@ class PolicyTests(unittest.TestCase):
 
     def test_wildcard_mask(self):
         self.assertEqual(policy.wildcard("10.10.20.128/26"), "10.10.20.128 0.0.0.63")
+
+    def test_acl(self):
+        out = policy.acl_config(self.data)
+        self.assertIn("permit tcp 10.10.40.0 0.0.0.255 10.10.20.0 0.0.0.255 eq 8883", out)
+        self.assertEqual(out.count("deny ip any any"), 5)

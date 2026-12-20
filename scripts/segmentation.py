@@ -149,3 +149,20 @@ def svi_config(data):
 def wildcard(cidr):
     net = IPv4Network(cidr)
     return f"{net.network_address} {net.hostmask}"
+
+
+def acl_config(data):
+    lines = ["! Initial flows only. No return traffic or interface bindings."]
+    for source, destinations in matrix(data).items():
+        origin = wildcard(data["vlans"][source]["subnet"])
+        lines.append(f"ip access-list extended FROM_{source}")
+        for target, aliases in destinations.items():
+            dest = wildcard(data["vlans"][target]["subnet"])
+            for alias in aliases:
+                if alias == "any":
+                    lines.append(f" permit ip {origin} {dest}")
+                else:
+                    proto, port = data["services"][alias]
+                    lines.append(f" permit {proto} {origin} {dest} eq {port}")
+        lines.extend([" deny ip any any", "!"])
+    return "\n".join(lines)
