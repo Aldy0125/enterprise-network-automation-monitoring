@@ -34,3 +34,16 @@ def replay(text, threshold=None):
         raise ValueError("invalid capture record") from exc
     limit = data.get("threshold_ms") if threshold is None else threshold
     return report(samples, data.get("source"), limit)
+
+
+def number(value):
+    return "n/a" if value is None else f"{value:.2f}"
+
+
+def console(data):
+    lines = [f"Network health | {data['source'].upper()} | threshold {data['threshold_ms']} ms"]
+    for row in data["links"]:
+        lines.append(f"{row['node']} -> {row['peer']}  {row['latest']}  "
+                     f"{row['received']}/{row['sent']} replies  loss {number(row['loss_pct'])}%  "
+                     f"mean {number(row['mean_ms'])} ms  p95 {number(row['p95_ms'])} ms")
+    return "\n".join(lines)

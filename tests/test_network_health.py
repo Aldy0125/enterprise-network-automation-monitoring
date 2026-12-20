@@ -108,3 +108,8 @@ class HealthTests(unittest.TestCase):
         result = reports.replay(reports.serialize(data), 2)
         self.assertEqual(result["links"][0]["latest"], "degraded")
         self.assertEqual(result["source"], "demo")
+
+    def test_console(self):
+        result = reports.console(reports.report([core.Sample(R1, 3, 0)], "lab"))
+        self.assertIn("mean n/a ms", result)
+        self.assertIn("100.00%", result)
