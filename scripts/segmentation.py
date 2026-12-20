@@ -41,4 +41,7 @@ def validate(data):
         tag = entry["id"]
         if type(tag) is not int or not 2 <= tag <= 4094 or 1002 <= tag <= 1005:
             raise ValueError(f"{name}: invalid VLAN id")
+        if tag in ids:
+            raise ValueError(f"{name}: duplicate VLAN id")
+        ids.add(tag)
     return data

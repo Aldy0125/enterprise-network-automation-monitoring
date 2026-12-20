@@ -31,3 +31,8 @@ class PolicyTests(unittest.TestCase):
         self.vlans["MGMT"]["id"] = 1003
         with self.assertRaisesRegex(ValueError, "invalid VLAN"):
             policy.validate(self.data)
+
+    def test_duplicate(self):
+        self.vlans["GUEST"]["id"] = 10
+        with self.assertRaisesRegex(ValueError, "duplicate VLAN"):
+            policy.validate(self.data)
