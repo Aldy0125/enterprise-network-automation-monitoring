@@ -44,4 +44,11 @@ def validate(data):
         if tag in ids:
             raise ValueError(f"{name}: duplicate VLAN id")
         ids.add(tag)
+        if name == "UNUSED":
+            continue
+        if not isinstance(entry["subnet"], str) or "/" not in entry["subnet"]:
+            raise ValueError(f"{name}: expected CIDR")
+        network = IPv4Network(entry["subnet"])
+        if not network.subnet_of(IPv4Network("10.10.0.0/16")) or network.prefixlen > 30:
+            raise ValueError(f"{name}: outside campus or insufficient addresses")
     return data

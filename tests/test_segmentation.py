@@ -36,3 +36,8 @@ class PolicyTests(unittest.TestCase):
         self.vlans["GUEST"]["id"] = 10
         with self.assertRaisesRegex(ValueError, "duplicate VLAN"):
             policy.validate(self.data)
+
+    def test_management_overlap(self):
+        self.vlans["IOT"]["subnet"] = "172.31.240.0/24"
+        with self.assertRaisesRegex(ValueError, "outside campus"):
+            policy.validate(self.data)
