@@ -25,3 +25,16 @@ def measure(node, count=3, run=subprocess.run):
     if sample.sent != count or (result.returncode == 1 and sample.received > 0):
         raise ValueError(f"{node}: inconsistent packet summary")
     return sample
+
+
+def collect(rounds=1, count=3, interval=2, probe=measure, sleep=time.sleep):
+    if type(rounds) is not int or not 1 <= rounds <= 60:
+        raise ValueError("rounds must be between 1 and 60")
+    if type(interval) is not int or not 1 <= interval <= 60:
+        raise ValueError("interval must be between 1 and 60 seconds")
+    samples = []
+    for index in range(rounds):
+        if index:
+            sleep(interval)
+        samples.extend(probe(node, count) for node in ROUTERS)
+    return samples

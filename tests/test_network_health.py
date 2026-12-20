@@ -82,3 +82,9 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(probe.measure(R1, run=fake).loss, 100)
         with self.assertRaises(RuntimeError):
             probe.measure(R1, run=lambda *a, **kw: CompletedProcess([], 125))
+
+    def test_interval(self):
+        sleeps = []
+        samples = probe.collect(3, 2, 5, lambda node, n: core.Sample(node, n, n, 1), sleeps.append)
+        self.assertEqual([s.node for s in samples], [R1, R2] * 3)
+        self.assertEqual(sleeps, [5, 5])
