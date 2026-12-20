@@ -128,3 +128,10 @@ def matrix(data):
     zones = [row["zone"] for row in capacity(data)]
     return {source: {target: sorted(data["grants"].get(source, {}).get(target, []))
                      for target in zones if target != source} for source in zones}
+
+
+def vlan_config(data):
+    lines = []
+    for name, entry in sorted(validate(data)["vlans"].items(), key=lambda item: item[1]["id"]):
+        lines.extend([f"vlan {entry['id']}", f" name {name}", "!"])
+    return "\n".join(lines)

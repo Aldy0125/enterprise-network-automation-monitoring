@@ -100,3 +100,8 @@ class PolicyTests(unittest.TestCase):
         rows = policy.matrix(self.data)
         self.assertEqual(sum(map(len, rows.values())), 20)
         self.assertFalse(any(rows["GUEST"].values()))
+
+    def test_catalog(self):
+        out = policy.vlan_config(self.data)
+        self.assertIn("vlan 99\n name UNUSED", out)
+        self.assertEqual(out.count("vlan "), 6)
