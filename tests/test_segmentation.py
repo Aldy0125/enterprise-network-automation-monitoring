@@ -121,3 +121,9 @@ class PolicyTests(unittest.TestCase):
 
     def test_trace(self):
         self.assertEqual(policy.trace(self.data, "10.10.30.9", "10.10.20.3", "tcp", "443")["result"], "permit https")
+
+    def test_change(self):
+        del self.grants["IOT"]
+        diff = policy.changes(policy.load(), self.data)
+        self.assertIn("IOT -> SERVERS tcp/8883", diff["removed"])
+        self.assertEqual(diff["added"], [])

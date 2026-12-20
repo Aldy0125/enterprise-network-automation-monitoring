@@ -173,3 +173,12 @@ def trace(data, source, target, protocol, port):
     outcome = decide(data, left, right, protocol, int(port))
     return {"from": left, "to": right, "protocol": protocol,
             "port": int(port), "result": outcome}
+
+
+def changes(before, after):
+    def permissions(plan):
+        return {f"{s} -> {d} " + ("any" if a == "any" else "/".join(map(str, plan["services"][a])))
+                for s, row in matrix(plan).items() for d, aliases in row.items() for a in aliases}
+
+    old, new = permissions(before), permissions(after)
+    return {"added": sorted(new - old), "removed": sorted(old - new)}
