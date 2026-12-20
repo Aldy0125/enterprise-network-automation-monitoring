@@ -131,3 +131,6 @@ class PolicyTests(unittest.TestCase):
     def test_renumbering(self):
         self.vlans["USERS"]["id"] = 200
         self.assertEqual(policy.changes(policy.load(), self.data)["changed_zones"], ["USERS"])
+
+    def test_review(self):
+        self.assertIn("| GUEST | deny | deny | deny | deny | local |", policy.review(self.data))

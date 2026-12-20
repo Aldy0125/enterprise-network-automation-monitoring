@@ -184,3 +184,12 @@ def changes(before, after):
     zones = [name for name, spec in before["vlans"].items() if spec != after["vlans"][name]]
     return {"added": sorted(new - old), "removed": sorted(old - new),
             "changed_zones": sorted(zones)}
+
+
+def review(data):
+    rows = matrix(data)
+    lines = ["| Source | " + " | ".join(rows) + " |", "|" + "---|" * (len(rows) + 1)]
+    for source, row in rows.items():
+        cells = ["local" if source == dst else ", ".join(row[dst]) or "deny" for dst in rows]
+        lines.append(f"| {source} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
