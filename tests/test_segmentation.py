@@ -186,3 +186,9 @@ class PolicyTests(unittest.TestCase):
         baseline = [fn(self.data) for fn in (policy.acl_config, policy.review, policy.svi_config)]
         self.data["vlans"] = dict(reversed(list(self.vlans.items())))
         self.assertEqual(baseline, [fn(self.data) for fn in (policy.acl_config, policy.review, policy.svi_config)])
+
+    def test_port_coverage(self):
+        mapping = policy.load(policy.DEFAULT.with_name("ports.json"))
+        config = policy.access_config(self.data, mapping) + "\n" + policy.trunk_config(self.data, mapping)
+        slots = [int(line.split("/")[-1]) for line in config.splitlines() if line.startswith("interface")]
+        self.assertEqual(sorted(slots), list(range(1, 25)))
