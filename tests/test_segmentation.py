@@ -192,3 +192,14 @@ class PolicyTests(unittest.TestCase):
         config = policy.access_config(self.data, mapping) + "\n" + policy.trunk_config(self.data, mapping)
         slots = [int(line.split("/")[-1]) for line in config.splitlines() if line.startswith("interface")]
         self.assertEqual(sorted(slots), list(range(1, 25)))
+
+    def test_exit_codes(self):
+        from contextlib import redirect_stderr, redirect_stdout
+        from io import StringIO
+
+        with redirect_stdout(StringIO()) as out, redirect_stderr(StringIO()) as err:
+            self.assertEqual(policy.main([]), 0)
+            self.assertEqual(policy.main(["--trace", "10.10.50.2", "10.10.20.2", "tcp", "443"]), 1)
+            self.assertEqual(policy.main(["--plan", "missing.json"]), 2)
+        self.assertIn("deny", out.getvalue())
+        self.assertIn("Invalid plan", err.getvalue())
