@@ -38,3 +38,13 @@ def collect(rounds=1, count=3, interval=2, probe=measure, sleep=time.sleep):
             sleep(interval)
         samples.extend(probe(node, count) for node in ROUTERS)
     return samples
+
+
+def demo():
+    first, second = ROUTERS
+    samples = []
+    for i, delay in enumerate([3, 4, 3, 12, 32, 66, 82, None, None, 38, 7, 4]):
+        replies = 0 if delay is None else (2 if i in (5, 6, 9) else 3)
+        samples.append(Sample(first, 3, replies, delay))
+        samples.append(Sample(second, 3, 3, 4 + i % 3))
+    return samples

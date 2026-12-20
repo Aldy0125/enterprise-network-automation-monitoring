@@ -88,3 +88,9 @@ class HealthTests(unittest.TestCase):
         samples = probe.collect(3, 2, 5, lambda node, n: core.Sample(node, n, n, 1), sleeps.append)
         self.assertEqual([s.node for s in samples], [R1, R2] * 3)
         self.assertEqual(sleeps, [5, 5])
+
+    def test_demo(self):
+        rows = core.summarize(probe.demo())
+        self.assertEqual(rows[0]["longest_down"], 2)
+        self.assertEqual(rows[0]["latest"], "healthy")
+        self.assertEqual(rows[1]["loss_pct"], 0)
