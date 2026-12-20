@@ -181,4 +181,6 @@ def changes(before, after):
                 for s, row in matrix(plan).items() for d, aliases in row.items() for a in aliases}
 
     old, new = permissions(before), permissions(after)
-    return {"added": sorted(new - old), "removed": sorted(old - new)}
+    zones = [name for name, spec in before["vlans"].items() if spec != after["vlans"][name]]
+    return {"added": sorted(new - old), "removed": sorted(old - new),
+            "changed_zones": sorted(zones)}

@@ -127,3 +127,7 @@ class PolicyTests(unittest.TestCase):
         diff = policy.changes(policy.load(), self.data)
         self.assertIn("IOT -> SERVERS tcp/8883", diff["removed"])
         self.assertEqual(diff["added"], [])
+
+    def test_renumbering(self):
+        self.vlans["USERS"]["id"] = 200
+        self.assertEqual(policy.changes(policy.load(), self.data)["changed_zones"], ["USERS"])
