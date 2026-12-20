@@ -64,4 +64,6 @@ def validate(data):
             raise ValueError(f"{alias}: expected transport and port")
         if type(spec[1]) is not int or not 1 <= spec[1] <= 65535:
             raise ValueError(f"{alias}: invalid port")
+    if len(set(map(tuple, services.values()))) != len(services):
+        raise ValueError("duplicate service tuple")
     return data

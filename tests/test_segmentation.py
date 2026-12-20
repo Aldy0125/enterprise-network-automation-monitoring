@@ -56,3 +56,8 @@ class PolicyTests(unittest.TestCase):
         self.data["services"]["ntp"][1] = 65536
         with self.assertRaisesRegex(ValueError, "invalid port"):
             policy.validate(self.data)
+
+    def test_alias(self):
+        self.data["services"]["web"] = ["tcp", 443]
+        with self.assertRaisesRegex(ValueError, "duplicate service"):
+            policy.validate(self.data)
