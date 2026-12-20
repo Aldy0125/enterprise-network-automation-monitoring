@@ -45,3 +45,13 @@ def parse(node, output):
             raise ValueError("inconsistent ping timing")
         average = values[1]
     return Sample(node, sent, received, average)
+
+
+def state(sample, threshold=50.0):
+    if type(threshold) not in (int, float) or not math.isfinite(threshold) or threshold <= 0:
+        raise ValueError("threshold must be positive and finite")
+    if not sample.received:
+        return "down"
+    if sample.loss or (sample.avg_ms is not None and sample.avg_ms >= threshold):
+        return "degraded"
+    return "unknown" if sample.avg_ms is None else "healthy"

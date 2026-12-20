@@ -24,3 +24,10 @@ class HealthTests(unittest.TestCase):
             self.assertEqual(core.parse(R2, base + rtt).avg_ms, 0.2)
         with self.assertRaises(ValueError):
             core.parse(R2, base + "rtt min/avg/max = 3/1/2 ms")
+
+    def test_state(self):
+        for sent, replies, delay, expected in [
+            (3, 0, None, "down"), (3, 2, 1, "degraded"), (3, 3, 50, "degraded"),
+            (3, 3, None, "unknown"), (3, 3, 0, "healthy")
+        ]:
+            self.assertEqual(core.state(core.Sample(R1, sent, replies, delay)), expected)
