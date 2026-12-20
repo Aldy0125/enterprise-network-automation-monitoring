@@ -246,12 +246,21 @@ def main(argv=None):
     modes.add_argument("--show", choices=["capacity", "matrix", "markdown", "vlans", "svis", "acls"])
     modes.add_argument("--trace", nargs=4, metavar=("SRC", "DST", "PROTO", "PORT"))
     modes.add_argument("--baseline", type=Path)
+    parser.add_argument("--ports", type=Path, default=DEFAULT.with_name("ports.json"))
+    modes.add_argument("--switch", choices=["audit", "access", "trunk"])
     args = parser.parse_args(argv)
     try:
         data = validate(load(args.plan))
         render = {"capacity": capacity, "matrix": matrix, "markdown": review,
                   "vlans": vlan_config, "svis": svi_config, "acls": acl_config}
         result = render[args.show](data) if args.show else "Campus plan OK"
+        if args.switch:
+            assigned = load(args.ports)
+            result = audit_ports(data, assigned)
+            if args.switch == "access":
+                result = access_config(data, assigned)
+            elif args.switch == "trunk":
+                result = trunk_config(data, assigned)
         if args.baseline:
             result = changes(load(args.baseline), data)
         if args.trace:
