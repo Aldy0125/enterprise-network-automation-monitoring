@@ -244,12 +244,17 @@ def main(argv=None):
     parser.add_argument("--plan", type=Path, default=DEFAULT)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--show", choices=["capacity", "matrix", "markdown", "vlans", "svis", "acls"])
+    modes.add_argument("--trace", nargs=4, metavar=("SRC", "DST", "PROTO", "PORT"))
     args = parser.parse_args(argv)
     try:
         data = validate(load(args.plan))
         render = {"capacity": capacity, "matrix": matrix, "markdown": review,
                   "vlans": vlan_config, "svis": svi_config, "acls": acl_config}
         result = render[args.show](data) if args.show else "Campus plan OK"
+        if args.trace:
+            result = trace(data, *args.trace)
+            print(json.dumps(result))
+            return int(result["result"] == "deny")
         print(result if isinstance(result, str) else json.dumps(result, indent=2))
         return 0
     except (OSError, ValueError) as error:
