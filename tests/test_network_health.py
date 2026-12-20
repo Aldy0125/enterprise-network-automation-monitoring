@@ -17,3 +17,10 @@ class HealthTests(unittest.TestCase):
         for received in ("2 received", "2 packets received"):
             sample = core.parse(R1, "3 packets transmitted, " + received + ", 33% packet loss")
             self.assertAlmostEqual(sample.loss, 100 / 3)
+
+    def test_rtt(self):
+        base = "3 packets transmitted, 3 received\n"
+        for rtt in ("round-trip min/avg/max = 0.1/0.2/0.3 ms", "rtt min/avg/max/mdev = 0.1/0.2/0.3/0.0 ms"):
+            self.assertEqual(core.parse(R2, base + rtt).avg_ms, 0.2)
+        with self.assertRaises(ValueError):
+            core.parse(R2, base + "rtt min/avg/max = 3/1/2 ms")

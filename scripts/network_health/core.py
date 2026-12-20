@@ -37,4 +37,11 @@ def parse(node, output):
     if not match:
         raise ValueError("missing ping summary")
     sent, received = map(int, match.groups())
-    return Sample(node, sent, received)
+    timing = re.search(r"(?:round-trip|rtt)\s+min/avg/max(?:/mdev)?\s*=\s*([\d./]+)\s*ms", output)
+    average = None
+    if timing:
+        values = list(map(float, timing[1].split("/")))
+        if len(values) not in (3, 4) or not 0 <= values[0] <= values[1] <= values[2]:
+            raise ValueError("inconsistent ping timing")
+        average = values[1]
+    return Sample(node, sent, received, average)
