@@ -140,3 +140,8 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(ports["3"], "UNUSED")
         with self.assertRaises(ValueError):
             policy.ports(self.data, {"0": "IOT"})
+
+    def test_access(self):
+        out = policy.access_config(self.data, {"1": "MGMT", "2": "TRUNK"})
+        self.assertEqual(out.count(" shutdown"), 22)
+        self.assertNotIn("0/2\n", out)

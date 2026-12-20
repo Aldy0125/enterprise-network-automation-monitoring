@@ -204,3 +204,17 @@ def ports(data, assigned):
         if not isinstance(role, str) or (role != "TRUNK" and role not in data["vlans"]):
             raise ValueError("unknown port role")
     return {str(i): assigned.get(str(i), "UNUSED") for i in range(1, 25)}
+
+
+def access_config(data, assigned):
+    lines = []
+    for slot, role in ports(data, assigned).items():
+        if role == "TRUNK":
+            continue
+        tag = data["vlans"][role]["id"]
+        lines.extend([f"interface GigabitEthernet0/{slot}", " switchport mode access",
+                      f" switchport access vlan {tag}"])
+        if role == "UNUSED":
+            lines.append(" shutdown")
+        lines.append("!")
+    return "\n".join(lines)
