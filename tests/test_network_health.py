@@ -113,3 +113,7 @@ class HealthTests(unittest.TestCase):
         result = reports.console(reports.report([core.Sample(R1, 3, 0)], "lab"))
         self.assertIn("mean n/a ms", result)
         self.assertIn("100.00%", result)
+
+    def test_csv(self):
+        data = reports.report([core.Sample(R1, 3, 0)], "demo")
+        self.assertIn("demo,1,router-core-01,3,0,,100.0,down", reports.csv_text(data))

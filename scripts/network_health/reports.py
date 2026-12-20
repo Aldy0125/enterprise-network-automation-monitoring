@@ -47,3 +47,14 @@ def console(data):
                      f"{row['received']}/{row['sent']} replies  loss {number(row['loss_pct'])}%  "
                      f"mean {number(row['mean_ms'])} ms  p95 {number(row['p95_ms'])} ms")
     return "\n".join(lines)
+
+
+def csv_text(data):
+    output = io.StringIO()
+    writer = csv.writer(output, lineterminator="\n")
+    writer.writerow(["source", "sample", "node", "sent", "received", "avg_ms", "loss_pct", "state"])
+    for index, item in enumerate(data["samples"], 1):
+        s = Sample(**item)
+        writer.writerow([data["source"], index, s.node, s.sent, s.received, s.avg_ms,
+                         round(s.loss, 4), state(s, data["threshold_ms"])])
+    return output.getvalue().rstrip()
