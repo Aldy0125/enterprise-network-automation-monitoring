@@ -19,6 +19,8 @@ def main(argv=None):
     parser.add_argument("--count", type=int)
     parser.add_argument("--interval", type=int)
     parser.add_argument("--threshold", type=float, help="degraded RTT in ms (default 50 or saved value)")
+    parser.add_argument("--fail-on", choices=["latest", "window"],
+                        help="exit 1 for non-healthy latest links or any non-healthy probe")
     parser.add_argument("--format", choices=FORMATS, default="text")
     args = parser.parse_args(argv)
     try:
@@ -40,6 +42,11 @@ def main(argv=None):
         else:
             data = reports.report(probe.demo(), "demo", limit)
         print(FORMATS[args.format](data))
+        if args.fail_on == "latest":
+            return int(any(link["latest"] != "healthy" for link in data["links"]))
+        if args.fail_on == "window":
+            return int(any(reports.state(reports.Sample(**item), data["threshold_ms"]) != "healthy"
+                           for item in data["samples"]))
         return 0
     except (OSError, ValueError, RuntimeError, OverflowError) as exc:
         print(f"Monitor error: {exc}", file=sys.stderr)

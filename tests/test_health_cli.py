@@ -42,3 +42,8 @@ class MonitorCLI(unittest.TestCase):
         for value in ("nan", "inf", "0", "-2"):
             self.assertEqual(self.invoke("--threshold", value)[0], 2)
         self.assertIn("degraded", self.invoke("--threshold", "1")[1])
+
+    def test_exit(self):
+        self.assertEqual(self.invoke("--fail-on", "latest")[0], 0)
+        self.assertEqual(self.invoke("--fail-on", "window")[0], 1)
+        self.assertEqual(self.invoke("--threshold", "2", "--fail-on", "latest")[0], 1)
