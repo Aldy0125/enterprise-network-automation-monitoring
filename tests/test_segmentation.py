@@ -95,3 +95,8 @@ class PolicyTests(unittest.TestCase):
     def test_direction(self):
         self.assertEqual(policy.decide(self.data, "IOT", "SERVERS", "tcp", 8883), "permit mqtt-tls")
         self.assertEqual(policy.decide(self.data, "SERVERS", "IOT", "tcp", 8883), "deny")
+
+    def test_matrix(self):
+        rows = policy.matrix(self.data)
+        self.assertEqual(sum(map(len, rows.values())), 20)
+        self.assertFalse(any(rows["GUEST"].values()))

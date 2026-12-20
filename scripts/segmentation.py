@@ -122,3 +122,9 @@ def decide(data, source, target, proto, port):
         if alias == "any" or data["services"][alias] == [proto, port]:
             return f"permit {alias}"
     return "deny"
+
+
+def matrix(data):
+    zones = [row["zone"] for row in capacity(data)]
+    return {source: {target: sorted(data["grants"].get(source, {}).get(target, []))
+                     for target in zones if target != source} for source in zones}
