@@ -36,3 +36,9 @@ class HealthTests(unittest.TestCase):
         rows = core.summarize([core.Sample(R1, 1, 0), core.Sample(R1, 9, 9, 2)])
         self.assertEqual(rows[0]["loss_pct"], 10)
         self.assertEqual(rows[0]["latest"], "healthy")
+
+    def test_mean(self):
+        samples = [core.Sample(R1, 3, 3, 10), core.Sample(R1, 1, 1, 2), core.Sample(R1, 1, 1)]
+        row = core.summarize(samples)[0]
+        self.assertEqual(row["timed_replies"], 4)
+        self.assertEqual(row["mean_ms"], 8)

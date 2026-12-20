@@ -68,4 +68,8 @@ def summarize(samples, threshold=50.0):
         rows.append({"node": node, "peer": peer["peer_loopback"], "probes": len(group),
                      "sent": sent, "received": received, "loss_pct": 100 * (sent - received) / sent,
                      "latest": state(group[-1], threshold)})
+        timed = [s for s in group if s.avg_ms is not None]
+        replies = sum(s.received for s in timed)
+        rows[-1]["timed_replies"] = replies
+        rows[-1]["mean_ms"] = sum(s.received * s.avg_ms for s in timed) / replies if replies else None
     return rows
