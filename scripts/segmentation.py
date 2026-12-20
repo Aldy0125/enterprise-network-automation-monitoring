@@ -73,4 +73,8 @@ def validate(data):
         for target, aliases in destinations.items():
             if target not in routed or target == source:
                 raise ValueError("invalid routed destination")
+            if not isinstance(aliases, list) or not aliases or not all(isinstance(a, str) for a in aliases):
+                raise ValueError("invalid service list")
+            if aliases != ["any"] and (set(aliases) - set(services) or len(set(aliases)) != len(aliases)):
+                raise ValueError("unknown or redundant grant")
     return data

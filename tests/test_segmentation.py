@@ -66,3 +66,8 @@ class PolicyTests(unittest.TestCase):
         self.grants["USERS"]["UNUSED"] = ["https"]
         with self.assertRaisesRegex(ValueError, "destination"):
             policy.validate(self.data)
+
+    def test_wildcard(self):
+        self.grants["USERS"]["SERVERS"].append("any")
+        with self.assertRaisesRegex(ValueError, "redundant"):
+            policy.validate(self.data)
