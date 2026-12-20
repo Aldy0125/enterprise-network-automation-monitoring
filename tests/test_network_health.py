@@ -48,3 +48,8 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(row["p95_ms"], 19)
         self.assertEqual(row["median_ms"], 10.5)
         self.assertIsNone(core.summarize([core.Sample(R2, 3, 0)])[0]["p95_ms"])
+
+    def test_variation(self):
+        samples = [core.Sample(R1, 2, 2, 1), core.Sample(R1, 2, 2, 5),
+                   core.Sample(R1, 2, 0), core.Sample(R1, 2, 2, 90)]
+        self.assertEqual(core.summarize(samples)[0]["variation_ms"], 4)

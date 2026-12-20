@@ -75,4 +75,7 @@ def summarize(samples, threshold=50.0):
         delays = sorted(s.avg_ms for s in timed)
         rows[-1]["median_ms"] = statistics.median(delays) if delays else None
         rows[-1]["p95_ms"] = delays[math.ceil(0.95 * len(delays)) - 1] if delays else None
+        delta = [abs(a.avg_ms - b.avg_ms) for a, b in zip(group, group[1:])
+                 if a.avg_ms is not None and b.avg_ms is not None]
+        rows[-1]["variation_ms"] = statistics.mean(delta) if delta else None
     return rows
