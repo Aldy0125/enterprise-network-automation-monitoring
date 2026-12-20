@@ -57,6 +57,9 @@ def console(data):
         lines.append(f"{row['node']} -> {row['peer']}  {row['latest']}  "
                      f"{row['received']}/{row['sent']} replies  loss {number(row['loss_pct'])}%  "
                      f"mean {number(row['mean_ms'])} ms  p95 {number(row['p95_ms'])} ms")
+        lines.append(f"  {row['probes']} probes · longest outage {row['longest_down']} probes · "
+                     f"timed replies {row['timed_replies']}/{row['received']} · "
+                     f"mean absolute change {number(row['variation_ms'])} ms")
     return "\n".join(lines)
 
 

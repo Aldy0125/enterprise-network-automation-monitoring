@@ -74,3 +74,8 @@ class MonitorCLI(unittest.TestCase):
             data["samples"][0][key] = invalid
             with self.assertRaises(ValueError):
                 cli.reports.replay(json.dumps(data))
+
+    def test_details(self):
+        text = self.invoke()[1]
+        self.assertIn("longest outage 2 probes", text)
+        self.assertIn("timed replies 36/36", text)
