@@ -32,3 +32,16 @@ Salin campus.json ke candidate.json dan ubah grant pada salinan. Bandingkan deng
     python scripts/segmentation.py --plan candidate.json --baseline netauto/policy/campus.json
 
 Periksa added dan removed untuk perubahan akses, lalu changed_zones untuk penomoran VLAN dan alamat. Membandingkan dua kebijakan valid selalu menghasilkan kode 0 meskipun ada perbedaan.
+
+## Pratinjau IOS
+
+    python scripts/segmentation.py --switch audit
+    python scripts/segmentation.py --switch access
+    python scripts/segmentation.py --switch trunk
+    python scripts/segmentation.py --show vlans
+    python scripts/segmentation.py --show svis
+    python scripts/segmentation.py --show acls
+
+Contoh switch memiliki 24 port. Port 1–5 melayani lima zona, 6–22 dinonaktifkan, dan 23–24 membawa VLAN aktif. Gunakan --ports untuk mencoba pemetaan lain. Kedua uplink belum dimodelkan sebagai EtherChannel. Periksa STP dan redundansi sebelum menghubungkan perangkat.
+
+SVI dirender dalam kondisi shutdown. ACL tidak dipasang pada interface. ACL stateless ini hanya menggambarkan arah awal, sehingga aturan balasan, trafik kontrol, dan akses Internet belum dicakup. Jangan terapkan fragmen langsung ke perangkat. Lab FRR dan contoh IOS lama tetap terpisah.
