@@ -61,3 +61,8 @@ class PolicyTests(unittest.TestCase):
         self.data["services"]["web"] = ["tcp", 443]
         with self.assertRaisesRegex(ValueError, "duplicate service"):
             policy.validate(self.data)
+
+    def test_parking_grant(self):
+        self.grants["USERS"]["UNUSED"] = ["https"]
+        with self.assertRaisesRegex(ValueError, "destination"):
+            policy.validate(self.data)

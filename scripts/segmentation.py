@@ -66,4 +66,11 @@ def validate(data):
             raise ValueError(f"{alias}: invalid port")
     if len(set(map(tuple, services.values()))) != len(services):
         raise ValueError("duplicate service tuple")
+    routed = set(vlans) - {"UNUSED"}
+    for source, destinations in grants.items():
+        if source not in routed or not isinstance(destinations, dict):
+            raise ValueError("invalid grant source")
+        for target, aliases in destinations.items():
+            if target not in routed or target == source:
+                raise ValueError("invalid routed destination")
     return data
