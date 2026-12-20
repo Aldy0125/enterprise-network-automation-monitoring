@@ -81,3 +81,8 @@ class PolicyTests(unittest.TestCase):
         self.data["services"]["https"] = ["tcp", 22]
         with self.assertRaisesRegex(ValueError, "baseline"):
             policy.validate(self.data)
+
+    def test_capacity(self):
+        rows = policy.capacity(self.data)
+        self.assertEqual(sum(r["clients"] for r in rows), 1265)
+        self.assertEqual(rows[-1]["broadcast"], "10.10.50.255")

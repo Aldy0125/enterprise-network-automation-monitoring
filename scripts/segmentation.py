@@ -90,3 +90,14 @@ def validate(data):
                 ):
                     raise ValueError(f"{source}: service outside baseline")
     return data
+
+
+def capacity(data):
+    rows = []
+    for name, entry in sorted(validate(data)["vlans"].items(), key=lambda item: item[1]["id"]):
+        if name == "UNUSED":
+            continue
+        net = IPv4Network(entry["subnet"])
+        rows.append({"zone": name, **entry, "clients": net.num_addresses - 3,
+                     "broadcast": str(net.broadcast_address)})
+    return rows
