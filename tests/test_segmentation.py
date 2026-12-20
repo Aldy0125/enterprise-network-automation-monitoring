@@ -155,3 +155,10 @@ class PolicyTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "TRUNK"):
             policy.audit_ports(self.data, {})
         self.assertEqual(policy.audit_ports(self.data, policy.load(policy.DEFAULT.with_name("ports.json")))["UNUSED"], 17)
+
+    def test_iot_contract(self):
+        for port, transports in [(53, ("tcp", "udp")), (123, ("udp",)), (8883, ("tcp",)), (1883, ())]:
+            for proto in ("tcp", "udp"):
+                with self.subTest(port=port, proto=proto):
+                    allowed = policy.decide(self.data, "IOT", "SERVERS", proto, port) != "deny"
+                    self.assertEqual(allowed, proto in transports)
