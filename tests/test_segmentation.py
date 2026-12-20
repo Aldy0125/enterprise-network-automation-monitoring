@@ -41,3 +41,8 @@ class PolicyTests(unittest.TestCase):
         self.vlans["IOT"]["subnet"] = "172.31.240.0/24"
         with self.assertRaisesRegex(ValueError, "outside campus"):
             policy.validate(self.data)
+
+    def test_nested(self):
+        self.vlans["SERVERS"]["subnet"] = "10.10.10.128/25"
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            policy.validate(self.data)

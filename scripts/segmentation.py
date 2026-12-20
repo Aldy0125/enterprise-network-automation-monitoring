@@ -51,4 +51,7 @@ def validate(data):
         network = IPv4Network(entry["subnet"])
         if not network.subnet_of(IPv4Network("10.10.0.0/16")) or network.prefixlen > 30:
             raise ValueError(f"{name}: outside campus or insufficient addresses")
+        if any(network.overlaps(other) for other in networks):
+            raise ValueError(f"{name}: overlapping subnet")
+        networks.append(network)
     return data
