@@ -162,3 +162,10 @@ class PolicyTests(unittest.TestCase):
                 with self.subTest(port=port, proto=proto):
                     allowed = policy.decide(self.data, "IOT", "SERVERS", proto, port) != "deny"
                     self.assertEqual(allowed, proto in transports)
+
+    def test_boundaries(self):
+        for zone in ("SERVERS", "USERS", "IOT", "GUEST"):
+            self.assertEqual(policy.decide(self.data, zone, "MGMT", "tcp", 22), "deny")
+            self.assertEqual(policy.decide(self.data, "MGMT", zone, "tcp", 22), "permit any")
+            if zone != "GUEST":
+                self.assertEqual(policy.decide(self.data, "GUEST", zone, "udp", 53), "deny")
