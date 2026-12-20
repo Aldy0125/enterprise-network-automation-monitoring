@@ -53,3 +53,8 @@ class HealthTests(unittest.TestCase):
         samples = [core.Sample(R1, 2, 2, 1), core.Sample(R1, 2, 2, 5),
                    core.Sample(R1, 2, 0), core.Sample(R1, 2, 2, 90)]
         self.assertEqual(core.summarize(samples)[0]["variation_ms"], 4)
+
+    def test_streak(self):
+        samples = [core.Sample(R1, 2, n) for n in (0, 0, 1, 0)]
+        row = core.summarize(samples)[0]
+        self.assertEqual((row["longest_down"], row["down_probes"]), (2, 3))

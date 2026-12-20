@@ -78,4 +78,10 @@ def summarize(samples, threshold=50.0):
         delta = [abs(a.avg_ms - b.avg_ms) for a, b in zip(group, group[1:])
                  if a.avg_ms is not None and b.avg_ms is not None]
         rows[-1]["variation_ms"] = statistics.mean(delta) if delta else None
+        longest = streak = 0
+        for sample in group:
+            streak = 0 if sample.received else streak + 1
+            longest = max(longest, streak)
+        rows[-1]["longest_down"] = longest
+        rows[-1]["down_probes"] = sum(s.received == 0 for s in group)
     return rows
