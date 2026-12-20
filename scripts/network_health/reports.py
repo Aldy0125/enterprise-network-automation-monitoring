@@ -19,3 +19,18 @@ def report(samples, source, threshold=50):
 
 def serialize(data):
     return json.dumps(data, allow_nan=False, indent=2)
+
+
+def replay(text, threshold=None):
+    data = json.loads(text)
+    if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
+        raise ValueError("unsupported capture version")
+    items = data.get("samples")
+    if not isinstance(items, list) or not 1 <= len(items) <= 120:
+        raise ValueError("invalid capture length")
+    try:
+        samples = [Sample(**item) for item in items]
+    except (TypeError, OverflowError) as exc:
+        raise ValueError("invalid capture record") from exc
+    limit = data.get("threshold_ms") if threshold is None else threshold
+    return report(samples, data.get("source"), limit)

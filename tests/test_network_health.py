@@ -101,3 +101,10 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(result["version"], 1)
         self.assertEqual(len(result["samples"]), 24)
         self.assertEqual(result["source"], "demo")
+
+    def test_replay(self):
+        data = reports.report(probe.demo(), "demo")
+        data["links"] = []
+        result = reports.replay(reports.serialize(data), 2)
+        self.assertEqual(result["links"][0]["latest"], "degraded")
+        self.assertEqual(result["source"], "demo")
