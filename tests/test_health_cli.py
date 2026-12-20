@@ -54,3 +54,8 @@ class MonitorCLI(unittest.TestCase):
             self.assertEqual(self.invoke("--format", "csv", "--output", str(path))[0], 0)
             self.assertEqual(self.invoke("--output", str(path))[0], 2)
             self.assertTrue(path.read_text().startswith("source,sample"))
+
+    def test_node(self):
+        code, output, _ = self.invoke("--node", "router-core-02", "--format", "json", "--fail-on", "window")
+        self.assertEqual(code, 0)
+        self.assertEqual(len(json.loads(output)["samples"]), 12)

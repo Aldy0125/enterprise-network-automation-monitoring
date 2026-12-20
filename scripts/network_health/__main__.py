@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 from . import probe, reports
+from .core import Sample, state
 
 FORMATS = {"text": reports.console, "json": reports.serialize, "csv": reports.csv_text,
            "prometheus": reports.prometheus, "events": reports.timeline}
@@ -22,6 +23,7 @@ def main(argv=None):
     parser.add_argument("--fail-on", choices=["latest", "window"],
                         help="exit 1 for non-healthy latest links or any non-healthy probe")
     parser.add_argument("--output", type=Path, help="write a new private report without overwriting")
+    parser.add_argument("--node", choices=list(probe.ROUTERS), help="filter the report after collection")
     parser.add_argument("--format", choices=FORMATS, default="text")
     args = parser.parse_args(argv)
     try:
@@ -42,6 +44,9 @@ def main(argv=None):
             data = reports.report(probe.collect(**options), "lab", limit)
         else:
             data = reports.report(probe.demo(), "demo", limit)
+        if args.node:
+            samples = [Sample(**item) for item in data["samples"] if item["node"] == args.node]
+            data = reports.report(samples, data["source"], data["threshold_ms"])
         content = FORMATS[args.format](data)
         if args.output:
             import os
@@ -55,7 +60,7 @@ def main(argv=None):
         if args.fail_on == "latest":
             return int(any(link["latest"] != "healthy" for link in data["links"]))
         if args.fail_on == "window":
-            return int(any(reports.state(reports.Sample(**item), data["threshold_ms"]) != "healthy"
+            return int(any(state(Sample(**item), data["threshold_ms"]) != "healthy"
                            for item in data["samples"]))
         return 0
     except (OSError, ValueError, RuntimeError, OverflowError) as exc:
