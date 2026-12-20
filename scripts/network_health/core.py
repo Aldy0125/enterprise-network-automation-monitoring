@@ -1,0 +1,32 @@
+"""Measurement and aggregation primitives for FRR lab probes."""
+from dataclasses import dataclass
+import math
+import re
+import statistics
+
+from scripts.verify_frr_lab import ROUTERS
+
+
+@dataclass(frozen=True)
+class Sample:
+    node: str
+    sent: int
+    received: int
+    avg_ms: float | None = None
+
+    def __post_init__(self):
+        if self.node not in ROUTERS:
+            raise ValueError("unexpected router")
+        if type(self.sent) is not int or type(self.received) is not int:
+            raise ValueError("expected integer counters")
+        if not 0 <= self.received <= self.sent or self.sent == 0:
+            raise ValueError("invalid packet counts")
+        if self.avg_ms is not None:
+            if type(self.avg_ms) not in (int, float) or not math.isfinite(self.avg_ms) or self.avg_ms < 0:
+                raise ValueError("invalid round trip time")
+            if not self.received:
+                raise ValueError("latency requires a reply")
+
+    @property
+    def loss(self):
+        return 100 * (self.sent - self.received) / self.sent
