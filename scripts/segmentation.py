@@ -110,3 +110,15 @@ def locate(data, address):
         if network.network_address < ip < network.broadcast_address:
             return row["zone"]
     raise ValueError("address is not a campus host")
+
+
+def decide(data, source, target, proto, port):
+    zones = set(validate(data)["vlans"]) - {"UNUSED"}
+    if source not in zones or target not in zones or source == target:
+        raise ValueError("specify two different routed zones")
+    if proto not in ("udp", "tcp") or type(port) is not int or not 1 <= port <= 65535:
+        raise ValueError("invalid transport or port")
+    for alias in data["grants"].get(source, {}).get(target, []):
+        if alias == "any" or data["services"][alias] == [proto, port]:
+            return f"permit {alias}"
+    return "deny"

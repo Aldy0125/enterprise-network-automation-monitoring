@@ -91,3 +91,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(policy.locate(self.data, "10.10.40.254"), "IOT")
         with self.assertRaises(ValueError):
             policy.locate(self.data, "10.10.50.0")
+
+    def test_direction(self):
+        self.assertEqual(policy.decide(self.data, "IOT", "SERVERS", "tcp", 8883), "permit mqtt-tls")
+        self.assertEqual(policy.decide(self.data, "SERVERS", "IOT", "tcp", 8883), "deny")
