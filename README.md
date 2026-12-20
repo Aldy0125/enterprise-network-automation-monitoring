@@ -149,6 +149,15 @@ Alamat awal lab:
 
 Segmen data menggunakan OSPF Area 0 pada konfigurasi startup. Ini adalah rancangan konfigurasi, bukan hasil pengujian runtime.
 
+## Simulasi VLAN dan ACL
+
+Jalankan dua contoh berikut tanpa menyalakan lab. Perintah pertama menampilkan matriks akses. Perintah kedua memeriksa apakah sensor IoT dapat memulai koneksi ke broker pada VLAN SERVERS.
+
+    python scripts/segmentation.py --show markdown
+    python scripts/segmentation.py --trace 10.10.40.7 10.10.20.9 tcp 8883
+
+[Panduan segmentasi](netauto/policy/README.md) mencakup rencana port, kapasitas subnet, dan peninjauan ACL. Hasilnya berupa simulasi offline.
+
 ## Teknologi
 
 - **Jaringan:** Containerlab, FRRouting, Linux bridge; VLAN, OSPF, dan ACL sebagai tahap lanjutan.
