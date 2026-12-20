@@ -58,3 +58,9 @@ class HealthTests(unittest.TestCase):
         samples = [core.Sample(R1, 2, n) for n in (0, 0, 1, 0)]
         row = core.summarize(samples)[0]
         self.assertEqual((row["longest_down"], row["down_probes"]), (2, 3))
+
+    def test_transitions(self):
+        samples = [core.Sample(R1, 2, 0), core.Sample(R2, 2, 2, 5), core.Sample(R1, 2, 2, 5)]
+        self.assertEqual(core.transitions(samples), [
+            {"sample": 3, "node": R1, "before": "down", "after": "healthy"}
+        ])

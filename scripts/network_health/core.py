@@ -85,3 +85,15 @@ def summarize(samples, threshold=50.0):
         rows[-1]["longest_down"] = longest
         rows[-1]["down_probes"] = sum(s.received == 0 for s in group)
     return rows
+
+
+def transitions(samples, threshold=50.0):
+    last = {}
+    events = []
+    for index, sample in enumerate(samples, 1):
+        current = state(sample, threshold)
+        previous = last.get(sample.node)
+        if previous and previous != current:
+            events.append({"sample": index, "node": sample.node, "before": previous, "after": current})
+        last[sample.node] = current
+    return events
