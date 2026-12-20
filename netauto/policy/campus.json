@@ -1,0 +1,85 @@
+{
+  "vlans": {
+    "MGMT": {
+      "id": 10,
+      "subnet": "10.10.10.0/24",
+      "gateway": "10.10.10.1"
+    },
+    "SERVERS": {
+      "id": 20,
+      "subnet": "10.10.20.0/24",
+      "gateway": "10.10.20.1"
+    },
+    "USERS": {
+      "id": 30,
+      "subnet": "10.10.30.0/24",
+      "gateway": "10.10.30.1"
+    },
+    "IOT": {
+      "id": 40,
+      "subnet": "10.10.40.0/24",
+      "gateway": "10.10.40.1"
+    },
+    "GUEST": {
+      "id": 50,
+      "subnet": "10.10.50.0/24",
+      "gateway": "10.10.50.1"
+    },
+    "UNUSED": {
+      "id": 99
+    }
+  },
+  "services": {
+    "dns-udp": [
+      "udp",
+      53
+    ],
+    "dns-tcp": [
+      "tcp",
+      53
+    ],
+    "ntp": [
+      "udp",
+      123
+    ],
+    "mqtt-tls": [
+      "tcp",
+      8883
+    ],
+    "https": [
+      "tcp",
+      443
+    ]
+  },
+  "grants": {
+    "MGMT": {
+      "SERVERS": [
+        "any"
+      ],
+      "USERS": [
+        "any"
+      ],
+      "IOT": [
+        "any"
+      ],
+      "GUEST": [
+        "any"
+      ]
+    },
+    "USERS": {
+      "SERVERS": [
+        "dns-udp",
+        "dns-tcp",
+        "https"
+      ]
+    },
+    "IOT": {
+      "SERVERS": [
+        "dns-udp",
+        "dns-tcp",
+        "ntp",
+        "mqtt-tls"
+      ]
+    }
+  }
+}
