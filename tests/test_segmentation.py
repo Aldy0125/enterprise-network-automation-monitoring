@@ -175,3 +175,9 @@ class PolicyTests(unittest.TestCase):
             with self.subTest(cidr=cidr), self.assertRaises(ValueError):
                 self.vlans["MGMT"]["subnet"] = cidr
                 policy.validate(self.data)
+
+    def test_services(self):
+        for value in (True, [], ["udp", False], ["ip", 0], ["tcp", "22"]):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.data["services"]["dns-udp"] = value
+                policy.validate(self.data)
