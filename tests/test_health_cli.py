@@ -66,3 +66,11 @@ class MonitorCLI(unittest.TestCase):
             for bad in ('{"version": 1, "version": 1}', "[" * 3000, "{}"):
                 path.write_text(bad)
                 self.assertEqual(self.invoke("--input", str(path))[0], 2)
+
+    def test_invalid_capture(self):
+        sample = json.loads(self.invoke("--format", "json")[1])
+        for key, invalid in [("sent", 20), ("avg_ms", -1), ("received", True), ("node", "<html>")]:
+            data = json.loads(json.dumps(sample))
+            data["samples"][0][key] = invalid
+            with self.assertRaises(ValueError):
+                cli.reports.replay(json.dumps(data))

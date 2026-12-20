@@ -41,6 +41,8 @@ def replay(text, threshold=None):
         samples = [Sample(**item) for item in items]
     except (TypeError, OverflowError) as exc:
         raise ValueError("invalid capture record") from exc
+    if any(sample.sent > 10 for sample in samples):
+        raise ValueError("packet count exceeds live probe bounds")
     limit = data.get("threshold_ms") if threshold is None else threshold
     return report(samples, data.get("source"), limit)
 
