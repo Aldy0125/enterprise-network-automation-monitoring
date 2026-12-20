@@ -134,3 +134,9 @@ class PolicyTests(unittest.TestCase):
 
     def test_review(self):
         self.assertIn("| GUEST | deny | deny | deny | deny | local |", policy.review(self.data))
+
+    def test_parking(self):
+        ports = policy.ports(self.data, {"2": "USERS"})
+        self.assertEqual(ports["3"], "UNUSED")
+        with self.assertRaises(ValueError):
+            policy.ports(self.data, {"0": "IOT"})

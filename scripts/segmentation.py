@@ -193,3 +193,14 @@ def review(data):
         cells = ["local" if source == dst else ", ".join(row[dst]) or "deny" for dst in rows]
         lines.append(f"| {source} | " + " | ".join(cells) + " |")
     return "\n".join(lines)
+
+
+def ports(data, assigned):
+    validate(data)
+    keys = {str(i) for i in range(1, 25)}
+    if not isinstance(assigned, dict) or set(assigned) - keys:
+        raise ValueError("expected access switch ports 1 through 24")
+    for role in assigned.values():
+        if not isinstance(role, str) or (role != "TRUNK" and role not in data["vlans"]):
+            raise ValueError("unknown port role")
+    return {str(i): assigned.get(str(i), "UNUSED") for i in range(1, 25)}
