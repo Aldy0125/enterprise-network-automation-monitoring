@@ -30,3 +30,11 @@ class Sample:
     @property
     def loss(self):
         return 100 * (self.sent - self.received) / self.sent
+
+
+def parse(node, output):
+    match = re.search(r"(?m)^\s*(\d+) packets? transmitted,\s*(\d+) (?:packets? )?received\b", output)
+    if not match:
+        raise ValueError("missing ping summary")
+    sent, received = map(int, match.groups())
+    return Sample(node, sent, received)

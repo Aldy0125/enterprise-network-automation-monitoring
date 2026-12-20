@@ -12,3 +12,8 @@ class HealthTests(unittest.TestCase):
             core.Sample(R1, 3, 4)
         with self.assertRaises(ValueError):
             core.Sample(R2, 2, 0, 0)
+
+    def test_ping_flavors(self):
+        for received in ("2 received", "2 packets received"):
+            sample = core.parse(R1, "3 packets transmitted, " + received + ", 33% packet loss")
+            self.assertAlmostEqual(sample.loss, 100 / 3)
