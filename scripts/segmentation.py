@@ -135,3 +135,12 @@ def vlan_config(data):
     for name, entry in sorted(validate(data)["vlans"].items(), key=lambda item: item[1]["id"]):
         lines.extend([f"vlan {entry['id']}", f" name {name}", "!"])
     return "\n".join(lines)
+
+
+def svi_config(data):
+    lines = []
+    for row in capacity(data):
+        mask = IPv4Network(row["subnet"]).netmask
+        lines.extend([f"interface Vlan{row['id']}", f" description {row['zone']}",
+                      f" ip address {row['gateway']} {mask}", " shutdown", "!"])
+    return "\n".join(lines)

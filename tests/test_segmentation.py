@@ -105,3 +105,8 @@ class PolicyTests(unittest.TestCase):
         out = policy.vlan_config(self.data)
         self.assertIn("vlan 99\n name UNUSED", out)
         self.assertEqual(out.count("vlan "), 6)
+
+    def test_interfaces(self):
+        out = policy.svi_config(self.data)
+        self.assertNotIn("Vlan99", out)
+        self.assertEqual(out.count(" shutdown"), 5)
