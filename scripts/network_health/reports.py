@@ -22,7 +22,16 @@ def serialize(data):
 
 
 def replay(text, threshold=None):
-    data = json.loads(text)
+    def unique(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError("duplicate JSON key")
+        return result
+
+    try:
+        data = json.loads(text, object_pairs_hook=unique)
+    except RecursionError as exc:
+        raise ValueError("excessively nested capture") from exc
     if not isinstance(data, dict) or type(data.get("version")) is not int or data["version"] != 1:
         raise ValueError("unsupported capture version")
     items = data.get("samples")

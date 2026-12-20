@@ -59,3 +59,10 @@ class MonitorCLI(unittest.TestCase):
         code, output, _ = self.invoke("--node", "router-core-02", "--format", "json", "--fail-on", "window")
         self.assertEqual(code, 0)
         self.assertEqual(len(json.loads(output)["samples"]), 12)
+
+    def test_bad_json(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "capture"
+            for bad in ('{"version": 1, "version": 1}', "[" * 3000, "{}"):
+                path.write_text(bad)
+                self.assertEqual(self.invoke("--input", str(path))[0], 2)
