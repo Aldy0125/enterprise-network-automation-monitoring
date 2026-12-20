@@ -54,4 +54,7 @@ def validate(data):
         if any(network.overlaps(other) for other in networks):
             raise ValueError(f"{name}: overlapping subnet")
         networks.append(network)
+        gateway = entry["gateway"]
+        if not isinstance(gateway, str) or not network.network_address < IPv4Address(gateway) < network.broadcast_address:
+            raise ValueError(f"{name}: unusable gateway")
     return data

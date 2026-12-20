@@ -46,3 +46,8 @@ class PolicyTests(unittest.TestCase):
         self.vlans["SERVERS"]["subnet"] = "10.10.10.128/25"
         with self.assertRaisesRegex(ValueError, "overlapping"):
             policy.validate(self.data)
+
+    def test_broadcast(self):
+        self.vlans["MGMT"]["gateway"] = "10.10.10.255"
+        with self.assertRaisesRegex(ValueError, "unusable"):
+            policy.validate(self.data)
