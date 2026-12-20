@@ -79,4 +79,14 @@ def validate(data):
                 raise ValueError("unknown or redundant grant")
             if source == "GUEST" or target == "MGMT":
                 raise ValueError("protected boundary")
+            if source != "MGMT":
+                allowed = {("udp", 53), ("tcp", 53)}
+                if source == "IOT":
+                    allowed.update({("udp", 123), ("tcp", 8883)})
+                elif source == "USERS":
+                    allowed.add(("tcp", 443))
+                if source not in {"IOT", "USERS"} or target != "SERVERS" or any(
+                    a == "any" or tuple(services[a]) not in allowed for a in aliases
+                ):
+                    raise ValueError(f"{source}: service outside baseline")
     return data

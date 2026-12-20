@@ -76,3 +76,8 @@ class PolicyTests(unittest.TestCase):
         self.grants["GUEST"] = {"SERVERS": ["https"]}
         with self.assertRaisesRegex(ValueError, "protected"):
             policy.validate(self.data)
+
+    def test_renamed_ssh(self):
+        self.data["services"]["https"] = ["tcp", 22]
+        with self.assertRaisesRegex(ValueError, "baseline"):
+            policy.validate(self.data)
