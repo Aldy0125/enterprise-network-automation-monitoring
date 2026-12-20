@@ -237,3 +237,25 @@ def audit_ports(data, assigned):
     if missing:
         raise ValueError("missing port roles: " + ", ".join(missing))
     return {name: roles.count(name) for name in required + ["UNUSED"]}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", type=Path, default=DEFAULT)
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--show", choices=["capacity", "matrix", "markdown", "vlans", "svis", "acls"])
+    args = parser.parse_args(argv)
+    try:
+        data = validate(load(args.plan))
+        render = {"capacity": capacity, "matrix": matrix, "markdown": review,
+                  "vlans": vlan_config, "svis": svi_config, "acls": acl_config}
+        result = render[args.show](data) if args.show else "Campus plan OK"
+        print(result if isinstance(result, str) else json.dumps(result, indent=2))
+        return 0
+    except (OSError, ValueError) as error:
+        print(f"Invalid plan: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
