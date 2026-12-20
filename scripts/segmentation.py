@@ -228,3 +228,12 @@ def trunk_config(data, assigned):
             lines.extend([f"interface GigabitEthernet0/{slot}", " switchport mode trunk",
                           f" switchport trunk allowed vlan {allowed}", " switchport nonegotiate", "!"])
     return "\n".join(lines)
+
+
+def audit_ports(data, assigned):
+    roles = list(ports(data, assigned).values())
+    required = [row["zone"] for row in capacity(data)] + ["TRUNK"]
+    missing = [name for name in required if name not in roles]
+    if missing:
+        raise ValueError("missing port roles: " + ", ".join(missing))
+    return {name: roles.count(name) for name in required + ["UNUSED"]}

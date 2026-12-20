@@ -150,3 +150,8 @@ class PolicyTests(unittest.TestCase):
         out = policy.trunk_config(self.data, {"24": "TRUNK"})
         self.assertIn("allowed vlan 10,20,30,40,50\n", out)
         self.assertNotIn("99", out)
+
+    def test_port_audit(self):
+        with self.assertRaisesRegex(ValueError, "TRUNK"):
+            policy.audit_ports(self.data, {})
+        self.assertEqual(policy.audit_ports(self.data, policy.load(policy.DEFAULT.with_name("ports.json")))["UNUSED"], 17)
