@@ -169,3 +169,9 @@ class PolicyTests(unittest.TestCase):
             self.assertEqual(policy.decide(self.data, "MGMT", zone, "tcp", 22), "permit any")
             if zone != "GUEST":
                 self.assertEqual(policy.decide(self.data, "GUEST", zone, "udp", 53), "deny")
+
+    def test_addresses(self):
+        for cidr in ("10.10.10.1/24", "10.10.10.0/31", "::1/128", None, 123):
+            with self.subTest(cidr=cidr), self.assertRaises(ValueError):
+                self.vlans["MGMT"]["subnet"] = cidr
+                policy.validate(self.data)
