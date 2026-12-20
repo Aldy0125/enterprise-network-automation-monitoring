@@ -82,7 +82,7 @@ Alamat management Containerlab dipisahkan dari jaringan data dan VLAN target. Ja
 | IOT | tidak | MQTT/NTP/DNS saja | tidak | ya | tidak |
 | GUEST | tidak | tidak | tidak | tidak | ya |
 
-Kebijakan ini akan dituangkan sebagai ACL dan diuji pada fase pengerasan. Tabel ini adalah rencana, bukan hasil pengujian.
+[Simulator kebijakan](../policy/README.md) memeriksa koneksi awal antar-VLAN. Kolom Internet dan trafik balasan masih berupa rencana. Model mengizinkan MGMT mengakses GUEST untuk administrasi. Akses IoT menuju SERVERS dibatasi ke DNS, NTP, dan MQTT melalui port TCP 8883. Hasil simulasi perlu diverifikasi lagi pada perangkat lab.
 
 ## Layanan pendukung (rencana)
 

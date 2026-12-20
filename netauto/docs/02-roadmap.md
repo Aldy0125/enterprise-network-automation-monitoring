@@ -19,6 +19,7 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - [x] Script pemeriksaan OSPF adjacency, route, dan ping tersedia serta diuji dengan mock
 - [ ] Deploy lab Containerlab pada WSL2 dan simpan bukti versi/runtime
 - [ ] Verifikasi OSPF adjacency, routing table, dan ping pada lab terisolasi secara aktual
+- [x] Model VLAN, pratinjau trunk dan ACL, serta pengujian kebijakan offline
 - [ ] Tambahkan VLAN, trunk, routing antar-VLAN, dan routing keluar
 - [ ] Dokumentasikan konfigurasi dasar dan pengujian konektivitas aktual
 
