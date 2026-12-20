@@ -13,3 +13,16 @@ class PolicyTests(unittest.TestCase):
     def test_repeated_keys(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             json.loads('{"USERS": {}, "USERS": {}}', object_pairs_hook=policy.unique_keys)
+
+    def test_plan(self):
+        self.assertEqual(policy.validate(self.data), self.data)
+
+    def test_parking_svi(self):
+        self.vlans["UNUSED"]["gateway"] = "10.10.99.1"
+        with self.assertRaisesRegex(ValueError, "fields"):
+            policy.validate(self.data)
+
+    def test_missing_zone(self):
+        del self.vlans["IOT"]
+        with self.assertRaisesRegex(ValueError, "incomplete"):
+            policy.validate(self.data)

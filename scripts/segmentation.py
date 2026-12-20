@@ -20,3 +20,23 @@ def unique_keys(pairs):
 
 def load(path=DEFAULT):
     return json.loads(Path(path).read_text(encoding="utf-8"), object_pairs_hook=unique_keys)
+
+
+def validate(data):
+    if not isinstance(data, dict) or set(data) != {"vlans", "services", "grants"}:
+        raise ValueError("expected vlans, services and grants")
+    vlans, services, grants = data["vlans"], data["services"], data["grants"]
+    if not all(isinstance(section, dict) for section in (vlans, services, grants)):
+        raise ValueError("sections must be objects")
+    if set(vlans) != {"MGMT", "SERVERS", "USERS", "IOT", "GUEST", "UNUSED"}:
+        raise ValueError("incomplete campus VLAN set")
+    ids = set()
+    networks = []
+    for name, entry in vlans.items():
+        if not isinstance(entry, dict):
+            raise ValueError(f"{name}: invalid VLAN record")
+        fields = {"id"} if name == "UNUSED" else {"id", "subnet", "gateway"}
+        if set(entry) != fields:
+            raise ValueError(f"{name}: unexpected VLAN fields")
+        tag = entry["id"]
+    return data
