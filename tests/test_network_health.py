@@ -117,3 +117,9 @@ class HealthTests(unittest.TestCase):
     def test_csv(self):
         data = reports.report([core.Sample(R1, 3, 0)], "demo")
         self.assertIn("demo,1,router-core-01,3,0,,100.0,down", reports.csv_text(data))
+
+    def test_metrics(self):
+        data = reports.report([core.Sample(R2, 4, 3, 20)], "lab")
+        text = reports.prometheus(data)
+        self.assertIn('source="lab"} 0.25', text)
+        self.assertIn('source="lab"} 0.02', text)

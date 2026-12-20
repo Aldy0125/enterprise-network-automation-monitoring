@@ -58,3 +58,17 @@ def csv_text(data):
         writer.writerow([data["source"], index, s.node, s.sent, s.received, s.avg_ms,
                          round(s.loss, 4), state(s, data["threshold_ms"])])
     return output.getvalue().rstrip()
+
+
+def prometheus(data):
+    lines = []
+    metrics = {"loss_pct": ("loss_ratio", 0.01), "mean_ms": ("mean_rtt_seconds", 0.001),
+               "p95_ms": ("p95_probe_rtt_seconds", 0.001), "down_probes": ("down_probes", 1)}
+    for key, (suffix, scale) in metrics.items():
+        name = "frr_window_" + suffix
+        lines.append(f"# TYPE {name} gauge")
+        for row in data["links"]:
+            labels = f'node="{row["node"]}",peer="{row["peer"]}",source="{data["source"]}"'
+            if row[key] is not None:
+                lines.append(f"{name}{{{labels}}} {row[key] * scale:.10g}")
+    return "\n".join(lines)
