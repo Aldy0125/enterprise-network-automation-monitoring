@@ -39,4 +39,6 @@ def validate(data):
         if set(entry) != fields:
             raise ValueError(f"{name}: unexpected VLAN fields")
         tag = entry["id"]
+        if type(tag) is not int or not 2 <= tag <= 4094 or 1002 <= tag <= 1005:
+            raise ValueError(f"{name}: invalid VLAN id")
     return data

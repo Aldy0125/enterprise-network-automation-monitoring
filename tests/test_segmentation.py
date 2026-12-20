@@ -26,3 +26,8 @@ class PolicyTests(unittest.TestCase):
         del self.vlans["IOT"]
         with self.assertRaisesRegex(ValueError, "incomplete"):
             policy.validate(self.data)
+
+    def test_reserved_tag(self):
+        self.vlans["MGMT"]["id"] = 1003
+        with self.assertRaisesRegex(ValueError, "invalid VLAN"):
+            policy.validate(self.data)
