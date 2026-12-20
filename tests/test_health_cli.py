@@ -21,3 +21,11 @@ class MonitorCLI(unittest.TestCase):
             code, text, _ = self.invoke()
         self.assertEqual(code, 0)
         self.assertIn("DEMO", text)
+
+    def test_opt_in(self):
+        self.assertEqual(self.invoke("--rounds", "3")[0], 2)
+        with patch.object(cli.probe, "collect", return_value=cli.probe.demo()) as collect:
+            code, text, _ = self.invoke("--live", "--rounds", "3")
+            self.assertEqual(code, 0)
+            collect.assert_called_once_with(rounds=3)
+            self.assertIn("LAB", text)
