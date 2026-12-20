@@ -71,3 +71,14 @@ class HealthTests(unittest.TestCase):
             probe.command("other", 2)
         with self.assertRaises(ValueError):
             probe.command(R2, 11)
+
+    def test_exit_status(self):
+        from subprocess import CompletedProcess
+
+        def fake(args, **kwargs):
+            self.assertEqual(kwargs["timeout"], 14)
+            return CompletedProcess(args, 1, "3 packets transmitted, 0 received")
+
+        self.assertEqual(probe.measure(R1, run=fake).loss, 100)
+        with self.assertRaises(RuntimeError):
+            probe.measure(R1, run=lambda *a, **kw: CompletedProcess([], 125))

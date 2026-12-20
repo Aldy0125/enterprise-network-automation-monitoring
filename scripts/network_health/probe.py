@@ -11,3 +11,17 @@ def command(node, count):
         raise ValueError("expected a lab router and 1 to 10 packets")
     return ["docker", "exec", "-e", "LC_ALL=C", CONTAINER_PREFIX + node,
             "ping", "-c", str(count), "-W", "2", ROUTERS[node]["peer_loopback"]]
+
+
+def measure(node, count=3, run=subprocess.run):
+    args = command(node, count)
+    try:
+        result = run(args, text=True, capture_output=True, timeout=count * 3 + 5, check=False)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise RuntimeError(f"{node}: probe unavailable") from exc
+    if result.returncode not in (0, 1):
+        raise RuntimeError(f"{node}: Docker or ping failed ({result.returncode})")
+    sample = parse(node, result.stdout)
+    if sample.sent != count or (result.returncode == 1 and sample.received > 0):
+        raise ValueError(f"{node}: inconsistent packet summary")
+    return sample
