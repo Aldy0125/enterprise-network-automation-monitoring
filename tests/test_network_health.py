@@ -42,3 +42,9 @@ class HealthTests(unittest.TestCase):
         row = core.summarize(samples)[0]
         self.assertEqual(row["timed_replies"], 4)
         self.assertEqual(row["mean_ms"], 8)
+
+    def test_quantiles(self):
+        row = core.summarize([core.Sample(R2, 1, 1, i) for i in range(1, 21)])[0]
+        self.assertEqual(row["p95_ms"], 19)
+        self.assertEqual(row["median_ms"], 10.5)
+        self.assertIsNone(core.summarize([core.Sample(R2, 3, 0)])[0]["p95_ms"])

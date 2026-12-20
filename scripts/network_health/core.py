@@ -72,4 +72,7 @@ def summarize(samples, threshold=50.0):
         replies = sum(s.received for s in timed)
         rows[-1]["timed_replies"] = replies
         rows[-1]["mean_ms"] = sum(s.received * s.avg_ms for s in timed) / replies if replies else None
+        delays = sorted(s.avg_ms for s in timed)
+        rows[-1]["median_ms"] = statistics.median(delays) if delays else None
+        rows[-1]["p95_ms"] = delays[math.ceil(0.95 * len(delays)) - 1] if delays else None
     return rows
