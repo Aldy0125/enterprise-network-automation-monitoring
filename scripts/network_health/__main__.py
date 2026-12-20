@@ -18,6 +18,7 @@ def main(argv=None):
     parser.add_argument("--rounds", type=int)
     parser.add_argument("--count", type=int)
     parser.add_argument("--interval", type=int)
+    parser.add_argument("--threshold", type=float, help="degraded RTT in ms (default 50 or saved value)")
     parser.add_argument("--format", choices=FORMATS, default="text")
     args = parser.parse_args(argv)
     try:
@@ -25,6 +26,7 @@ def main(argv=None):
                    if getattr(args, key) is not None}
         if options and not args.live:
             raise ValueError("probe options require --live")
+        limit = 50 if args.threshold is None else args.threshold
         if args.input:
             if not args.input.is_file():
                 raise ValueError("expected a capture file")
@@ -32,11 +34,11 @@ def main(argv=None):
                 raw = stream.read(262145)
             if len(raw) > 262144:
                 raise ValueError("capture exceeds 256 KiB")
-            data = reports.replay(raw.decode("utf-8"))
+            data = reports.replay(raw.decode("utf-8"), args.threshold)
         elif args.live:
-            data = reports.report(probe.collect(**options), "lab")
+            data = reports.report(probe.collect(**options), "lab", limit)
         else:
-            data = reports.report(probe.demo(), "demo")
+            data = reports.report(probe.demo(), "demo", limit)
         print(FORMATS[args.format](data))
         return 0
     except (OSError, ValueError, RuntimeError, OverflowError) as exc:

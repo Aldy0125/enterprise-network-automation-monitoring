@@ -37,3 +37,8 @@ class MonitorCLI(unittest.TestCase):
             self.assertEqual(self.invoke("--input", str(path))[1], self.invoke()[1])
             path.write_bytes(b"x" * 262145)
             self.assertIn("256 KiB", self.invoke("--input", str(path))[2])
+
+    def test_threshold(self):
+        for value in ("nan", "inf", "0", "-2"):
+            self.assertEqual(self.invoke("--threshold", value)[0], 2)
+        self.assertIn("degraded", self.invoke("--threshold", "1")[1])
