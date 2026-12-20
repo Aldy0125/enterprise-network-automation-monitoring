@@ -71,3 +71,8 @@ class PolicyTests(unittest.TestCase):
         self.grants["USERS"]["SERVERS"].append("any")
         with self.assertRaisesRegex(ValueError, "redundant"):
             policy.validate(self.data)
+
+    def test_guest(self):
+        self.grants["GUEST"] = {"SERVERS": ["https"]}
+        with self.assertRaisesRegex(ValueError, "protected"):
+            policy.validate(self.data)

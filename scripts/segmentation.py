@@ -77,4 +77,6 @@ def validate(data):
                 raise ValueError("invalid service list")
             if aliases != ["any"] and (set(aliases) - set(services) or len(set(aliases)) != len(aliases)):
                 raise ValueError("unknown or redundant grant")
+            if source == "GUEST" or target == "MGMT":
+                raise ValueError("protected boundary")
     return data
