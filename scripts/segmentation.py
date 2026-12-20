@@ -166,3 +166,10 @@ def acl_config(data):
                     lines.append(f" permit {proto} {origin} {dest} eq {port}")
         lines.extend([" deny ip any any", "!"])
     return "\n".join(lines)
+
+
+def trace(data, source, target, protocol, port):
+    left, right = locate(data, source), locate(data, target)
+    outcome = decide(data, left, right, protocol, int(port))
+    return {"from": left, "to": right, "protocol": protocol,
+            "port": int(port), "result": outcome}

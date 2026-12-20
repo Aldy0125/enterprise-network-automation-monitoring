@@ -118,3 +118,6 @@ class PolicyTests(unittest.TestCase):
         out = policy.acl_config(self.data)
         self.assertIn("permit tcp 10.10.40.0 0.0.0.255 10.10.20.0 0.0.0.255 eq 8883", out)
         self.assertEqual(out.count("deny ip any any"), 5)
+
+    def test_trace(self):
+        self.assertEqual(policy.trace(self.data, "10.10.30.9", "10.10.20.3", "tcp", "443")["result"], "permit https")
