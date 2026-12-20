@@ -101,3 +101,12 @@ def capacity(data):
         rows.append({"zone": name, **entry, "clients": net.num_addresses - 3,
                      "broadcast": str(net.broadcast_address)})
     return rows
+
+
+def locate(data, address):
+    ip = IPv4Address(address)
+    for row in capacity(data):
+        network = IPv4Network(row["subnet"])
+        if network.network_address < ip < network.broadcast_address:
+            return row["zone"]
+    raise ValueError("address is not a campus host")

@@ -86,3 +86,8 @@ class PolicyTests(unittest.TestCase):
         rows = policy.capacity(self.data)
         self.assertEqual(sum(r["clients"] for r in rows), 1265)
         self.assertEqual(rows[-1]["broadcast"], "10.10.50.255")
+
+    def test_lookup(self):
+        self.assertEqual(policy.locate(self.data, "10.10.40.254"), "IOT")
+        with self.assertRaises(ValueError):
+            policy.locate(self.data, "10.10.50.0")
