@@ -47,3 +47,10 @@ class MonitorCLI(unittest.TestCase):
         self.assertEqual(self.invoke("--fail-on", "latest")[0], 0)
         self.assertEqual(self.invoke("--fail-on", "window")[0], 1)
         self.assertEqual(self.invoke("--threshold", "2", "--fail-on", "latest")[0], 1)
+
+    def test_output(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "report.csv"
+            self.assertEqual(self.invoke("--format", "csv", "--output", str(path))[0], 0)
+            self.assertEqual(self.invoke("--output", str(path))[0], 2)
+            self.assertTrue(path.read_text().startswith("source,sample"))

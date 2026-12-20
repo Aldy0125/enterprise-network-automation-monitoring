@@ -21,6 +21,7 @@ def main(argv=None):
     parser.add_argument("--threshold", type=float, help="degraded RTT in ms (default 50 or saved value)")
     parser.add_argument("--fail-on", choices=["latest", "window"],
                         help="exit 1 for non-healthy latest links or any non-healthy probe")
+    parser.add_argument("--output", type=Path, help="write a new private report without overwriting")
     parser.add_argument("--format", choices=FORMATS, default="text")
     args = parser.parse_args(argv)
     try:
@@ -41,7 +42,16 @@ def main(argv=None):
             data = reports.report(probe.collect(**options), "lab", limit)
         else:
             data = reports.report(probe.demo(), "demo", limit)
-        print(FORMATS[args.format](data))
+        content = FORMATS[args.format](data)
+        if args.output:
+            import os
+
+            with args.output.open("x", encoding="utf-8") as stream:
+                if hasattr(os, "fchmod"):
+                    os.fchmod(stream.fileno(), 0o600)
+                stream.write(content + "\n")
+        else:
+            print(content)
         if args.fail_on == "latest":
             return int(any(link["latest"] != "healthy" for link in data["links"]))
         if args.fail_on == "window":
