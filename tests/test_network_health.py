@@ -123,3 +123,8 @@ class HealthTests(unittest.TestCase):
         text = reports.prometheus(data)
         self.assertIn('source="lab"} 0.25', text)
         self.assertIn('source="lab"} 0.02', text)
+
+    def test_timeline(self):
+        text = reports.timeline(reports.report(probe.demo(), "demo"))
+        self.assertIn("down -> degraded", text)
+        self.assertIn("degraded -> healthy", text)

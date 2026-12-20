@@ -72,3 +72,12 @@ def prometheus(data):
             if row[key] is not None:
                 lines.append(f"{name}{{{labels}}} {row[key] * scale:.10g}")
     return "\n".join(lines)
+
+
+def timeline(data):
+    lines = [f"State changes | {data['source'].upper()}"]
+    for event in data["events"]:
+        lines.append(f"#{event['sample']} {event['node']}: {event['before']} -> {event['after']}")
+    if not data["events"]:
+        lines.append("No state changes")
+    return "\n".join(lines)
