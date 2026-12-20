@@ -1,6 +1,6 @@
 import unittest
 
-from scripts.network_health import core, probe
+from scripts.network_health import core, probe, reports
 
 R1, R2 = core.ROUTERS
 
@@ -94,3 +94,10 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(rows[0]["longest_down"], 2)
         self.assertEqual(rows[0]["latest"], "healthy")
         self.assertEqual(rows[1]["loss_pct"], 0)
+
+    def test_json(self):
+        import json
+        result = json.loads(reports.serialize(reports.report(probe.demo(), "demo")))
+        self.assertEqual(result["version"], 1)
+        self.assertEqual(len(result["samples"]), 24)
+        self.assertEqual(result["source"], "demo")
