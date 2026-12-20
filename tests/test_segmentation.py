@@ -213,3 +213,11 @@ class PolicyTests(unittest.TestCase):
         services["ntp"], services["mqtt-tls"] = services["mqtt-tls"], services["ntp"]
         with self.assertRaisesRegex(ValueError, "named service"):
             policy.validate(self.data)
+
+    def test_ignored_port_input(self):
+        from contextlib import redirect_stderr
+        from io import StringIO
+
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as error:
+            policy.main(["--ports", "bad-ports.json"])
+        self.assertEqual(error.exception.code, 2)
