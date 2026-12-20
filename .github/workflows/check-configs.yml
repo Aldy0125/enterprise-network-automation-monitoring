@@ -27,6 +27,9 @@ jobs:
       - name: Validate offline inventory, topology, automation and monitoring
         run: |
           python -m unittest discover -s tests -v
+          python scripts/segmentation.py
+          python scripts/segmentation.py --switch audit
+          python scripts/segmentation.py --trace 10.10.40.2 10.10.20.2 tcp 8883
           python scripts/validate_topology.py
           python scripts/validate_monitoring.py
       - name: Validate Compose model without starting containers
