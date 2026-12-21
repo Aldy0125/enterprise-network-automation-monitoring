@@ -18,3 +18,10 @@ class TelemetryTests(unittest.TestCase):
         self.data["devices"]["lab-west"] = self.data["devices"]["lab-east"]
         with self.assertRaisesRegex(ValueError, "duplicate"):
             model.validate(self.data)
+
+    def test_placement(self):
+        plan = model.segmentation.load()
+        for bad in ("10.10.40.1", "10.10.50.7", "10.10.40.255"):
+            self.data["devices"]["lab-east"] = bad
+            with self.assertRaises(ValueError):
+                model.placement(self.data, plan)

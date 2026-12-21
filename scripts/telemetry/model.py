@@ -32,3 +32,12 @@ def validate(data):
     if len(set(map(IPv4Address, addresses))) != len(addresses):
         raise ValueError("duplicate device address")
     return data
+
+
+def placement(data, plan):
+    validate(data)
+    for address, expected in [(data["broker"], "SERVERS")] + [
+        (address, "IOT") for address in data["devices"].values()
+    ]:
+        if segmentation.locate(plan, address) != expected or address == plan["vlans"][expected]["gateway"]:
+            raise ValueError(f"{address} must be a non-gateway host in {expected}")
