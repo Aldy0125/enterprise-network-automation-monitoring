@@ -1,0 +1,27 @@
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+
+from scripts.telemetry import __main__ as cli
+
+
+class TelemetryCLI(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "stream.jsonl"
+
+    def call(self, *args):
+        out, err = StringIO(), StringIO()
+        with redirect_stdout(out), redirect_stderr(err):
+            status = cli.main(list(args))
+        return status, out.getvalue(), err.getvalue()
+
+    def test_audit(self):
+        status, out, _ = self.call("audit")
+        self.assertEqual(status, 0)
+        self.assertEqual(len(json.loads(out)), 6)
+        self.assertEqual(self.call("--inventory", str(self.path), "audit")[0], 2)

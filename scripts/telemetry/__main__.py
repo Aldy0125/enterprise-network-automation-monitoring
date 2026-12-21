@@ -1,0 +1,35 @@
+"""Simulate the IoT VLAN locally or inspect a JSON Lines capture."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from . import analysis, model, simulate
+from scripts import segmentation
+
+
+def run(args):
+    data = model.inventory(args.inventory)
+    plan = segmentation.load(args.plan)
+    checks = model.audit(data, plan)
+    return json.dumps(checks, indent=2), 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--inventory", type=Path, default=model.DEFAULT)
+    parser.add_argument("--plan", type=Path, default=segmentation.DEFAULT)
+    commands = parser.add_subparsers(dest="action", required=True)
+    commands.add_parser("audit", help="check the modeled broker flows")
+    args = parser.parse_args(argv)
+    try:
+        text, status = run(args)
+        print(text)
+        return status
+    except (ValueError, OSError, RecursionError) as error:
+        print(f"Telemetry error: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
