@@ -25,3 +25,10 @@ class TelemetryTests(unittest.TestCase):
             self.data["devices"]["lab-east"] = bad
             with self.assertRaises(ValueError):
                 model.placement(self.data, plan)
+
+    def test_flows(self):
+        plan = model.segmentation.load()
+        self.assertEqual(len(model.audit(self.data, plan)), 6)
+        plan["grants"]["IOT"]["SERVERS"].remove("mqtt-tls")
+        with self.assertRaisesRegex(ValueError, "8883"):
+            model.audit(self.data, plan)

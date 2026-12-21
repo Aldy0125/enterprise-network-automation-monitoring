@@ -41,3 +41,15 @@ def placement(data, plan):
     ]:
         if segmentation.locate(plan, address) != expected or address == plan["vlans"][expected]["gateway"]:
             raise ValueError(f"{address} must be a non-gateway host in {expected}")
+
+
+def audit(data, plan):
+    placement(data, plan)
+    checks = []
+    for device, address in data["devices"].items():
+        for port, expected in ((8883, "permit mqtt-tls"), (1883, "deny")):
+            flow = segmentation.trace(plan, address, data["broker"], "tcp", port)
+            if flow["result"] != expected:
+                raise ValueError(f"{device}: unexpected decision for TCP/{port}")
+            checks.append({"device": device, **flow})
+    return checks
