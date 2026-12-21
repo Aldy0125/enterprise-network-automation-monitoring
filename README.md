@@ -149,6 +149,15 @@ Alamat awal lab:
 
 Segmen data menggunakan OSPF Area 0 pada konfigurasi startup. Ini adalah rancangan konfigurasi, bukan hasil pengujian runtime.
 
+## Simulasi sensor IoT
+
+Periksa dampak satu paket hilang dan dua duplikat dari sensor lab-east dengan contoh bawaan.
+
+    python -m scripts.telemetry inspect netauto/iot/example.jsonl --expected 8 --format csv
+
+[Panduan telemetri](netauto/iot/README.md) menjelaskan simulasi tiga sensor, pemeriksaan ACL, dan ekspor data untuk Enviro AI Dashboard. Broker MQTT aktif masih dalam rencana.
+
+
 ## Network Health Monitor
 
 Buat laporan HTML dari simulasi gangguan dan pemulihan dua arah tanpa koneksi ke router.

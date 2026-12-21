@@ -52,7 +52,8 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 
 ## Fase 4: Segmen IoT
 
-- [ ] Broker MQTT di VLAN IOT
+- [x] Simulator lokal, format telemetri, inspeksi paket dan pratinjau ACL MQTT
+- [ ] Broker MQTT di VLAN SERVERS untuk sensor pada VLAN IOT
 - [ ] Sensor simulasi menerbitkan data
 - [ ] ACL isolasi segmen diuji sesuai kebijakan
 - [ ] Data IoT dan kesehatan segmen tampil di dashboard

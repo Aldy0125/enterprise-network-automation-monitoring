@@ -89,4 +89,4 @@ Alamat management Containerlab dipisahkan dari jaringan data dan VLAN target. Ja
 - **NTP, DNS, syslog:** host Linux di VLAN SERVERS.
 - **Pemantauan:** SNMP dari perangkat, dikumpulkan Prometheus, ditampilkan Grafana.
 - **Otomasi:** node kontrol Ansible di VLAN MGMT.
-- **IoT:** Mosquitto (MQTT) dan skrip Python yang menerbitkan data sensor simulasi.
+- **IoT:** Mosquitto pada VLAN SERVERS dan sensor pada VLAN IOT. [Simulator offline](../iot/README.md) menghasilkan data uji.
