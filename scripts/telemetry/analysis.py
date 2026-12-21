@@ -60,3 +60,16 @@ def gaps(rows, expected=None):
         if expected > previous:
             missing.append([previous + 1, expected])
     return missing
+
+
+def quality(items, expected=None):
+    items = list(items)
+    by_device = groups(items)
+    stats = delivery(items)
+    for device, rows in by_device.items():
+        ranges = gaps(rows, expected)
+        missing = sum(end - start + 1 for start, end in ranges)
+        total = len(rows) + missing
+        stats[device].update(unique=len(rows), missing=missing, gaps=ranges, expected=total,
+                             loss_pct=round(100 * missing / total, 4))
+    return stats

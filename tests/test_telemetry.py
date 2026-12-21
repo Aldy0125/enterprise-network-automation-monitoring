@@ -110,3 +110,8 @@ class TelemetryTests(unittest.TestCase):
         rows = list(simulate.stream("lab-east", 5))
         self.assertEqual(analysis.gaps([rows[1], rows[4]], 6), [[1, 1], [3, 4], [6, 6]])
         self.assertEqual(analysis.gaps([], 2**31 - 1), [[1, 2**31 - 1]])
+
+    def test_loss(self):
+        rows = simulate.transport(simulate.stream("lab-east", 10), "lab-east", 5, 3)
+        s = analysis.quality(rows, 10)["lab-east"]
+        self.assertEqual((s["unique"], s["duplicates"], s["loss_pct"]), (8, 3, 20))
