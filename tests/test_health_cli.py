@@ -99,3 +99,13 @@ class MonitorCLI(unittest.TestCase):
             self.assertFalse(path.exists())
             self.assertEqual(self.invoke("--output", str(path))[0], 0)
             self.assertEqual(stat.S_IMODE(path.stat().st_mode) & 0o077, 0)
+
+    def test_formats(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "capture.json"
+            self.assertEqual(self.invoke("--format", "json", "--output", str(path))[0], 0)
+            for fmt in cli.FORMATS:
+                with self.subTest(fmt=fmt):
+                    replay = self.invoke("--input", str(path), "--format", fmt)
+                    self.assertEqual(replay[0], 0)
+                    self.assertEqual(replay, self.invoke("--demo", "--format", fmt))
