@@ -5,3 +5,7 @@ __pycache__/
 .env
 .vault_pass
 secrets/
+
+# Local network measurement exports
+/health-demo.html
+/health-reports/
