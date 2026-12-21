@@ -152,3 +152,13 @@ class HealthTests(unittest.TestCase):
             run = Mock(return_value=subprocess.CompletedProcess([], rc, output))
             with self.assertRaises(ValueError):
                 probe.measure(R1, count=3, run=run)
+
+    def test_scheduler_bounds(self):
+        from unittest.mock import Mock
+
+        runner, sleeper = Mock(), Mock()
+        for rounds, seconds in [(0, 2), (61, 1), (1, 0), (1, 61), (True, 2)]:
+            with self.assertRaises(ValueError):
+                probe.collect(rounds=rounds, interval=seconds, probe=runner, sleep=sleeper)
+        runner.assert_not_called()
+        sleeper.assert_not_called()
