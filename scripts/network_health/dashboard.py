@@ -5,7 +5,20 @@ from .core import Sample, state
 from .reports import number
 
 
-def card(row):
+def latency(samples, scale):
+    bars = []
+    width = 300 / len(samples)
+    for index, sample in enumerate(samples):
+        height = 0 if sample.avg_ms is None else max(1, 80 * sample.avg_ms / scale)
+        label = f"Probe {index + 1}: {number(sample.avg_ms)} ms"
+        bars.append(f'<rect x="{index * width:.2f}" y="{86-height:.2f}" width="{width*.8:.2f}" '
+                    f'height="{height:.2f}" fill="#126c82"><title>{label}</title></rect>')
+    return (f'<p>Mean RTT · 0–{number(scale)} ms</p>'
+            '<svg viewBox="0 0 300 90" role="img" aria-label="Average RTT in sample order">'
+            + "".join(bars) + "</svg>")
+
+
+def card(row, samples, scale):
     return f"""<article>
     <p class="eyebrow">{escape(row['node'])} → {escape(row['peer'])}</p>
     <h2 class="{row['latest']}">{row['latest'].title()} <small>latest probe</small></h2>
@@ -15,6 +28,7 @@ def card(row):
       <div><dt>P95 of means</dt><dd>{number(row['p95_ms'])} ms</dd></div>
       <div><dt>Replies</dt><dd>{row['received']} / {row['sent']}</dd></div>
     </dl>
+    {latency(samples, scale)}
     </article>"""
 
 
@@ -28,6 +42,7 @@ h1 { font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -.04em }
 .eyebrow { font: 600 .85rem/1.6 monospace; letter-spacing: .025em; overflow-wrap: anywhere }
 header .eyebrow { color: #77e3c5 }
 .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 365px),1fr)); gap: 18px }
+svg { display: block; width: 100% }
 article, section { margin-top: 20px; background: white; border: 1px solid #d6e0e9; border-radius: 16px; padding: 22px }
 small, dt { font-size: .85rem; font-weight: 400; color: #526679 }
 h2 { margin: 8px 0 }
@@ -38,7 +53,10 @@ dd { font-weight: 650; font-size: 1.2rem }
 
 
 def html(data):
-    cards = "".join(card(row) for row in data["links"])
+    samples = [Sample(**s) for s in data["samples"]]
+    scale = max(1, max(s.avg_ms or 0 for s in samples))
+    cards = "".join(card(row, [s for s in samples if s.node == row["node"]], scale)
+                    for row in data["links"])
     source = "DEMO · Synthetic data" if data["source"] == "demo" else "LAB · Recorded samples"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">

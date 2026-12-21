@@ -13,3 +13,8 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("Synthetic data", self.html)
         self.assertIn("25.00%", self.html)
         self.assertNotIn("<script", self.html)
+
+    def test_scale(self):
+        self.assertEqual(self.html.count("0–82.00 ms"), 2)
+        self.assertEqual(self.html.count("<rect "), 24)
+        self.assertIn("Probe 8: n/a", self.html)
