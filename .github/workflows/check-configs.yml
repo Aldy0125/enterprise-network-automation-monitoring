@@ -52,6 +52,11 @@ jobs:
             --entrypoint /bin/promtool \
             prom/prometheus:v3.17.0 \
             check config /etc/prometheus/prometheus.yml
+      - name: Check health metric exposition with promtool
+        run: |
+          set -eo pipefail
+          python -m scripts.network_health --demo --format prometheus |
+            docker run --rm -i --entrypoint /bin/promtool prom/prometheus:v3.17.0 check metrics
       - name: Exercise switch-only and full IOS-style renders in a clean copy
         run: |
           set -eo pipefail

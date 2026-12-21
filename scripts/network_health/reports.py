@@ -80,6 +80,13 @@ def prometheus(data):
                "p95_ms": ("p95_probe_rtt_seconds", 0.001), "down_probes": ("down_probes", 1)}
     for key, (suffix, scale) in metrics.items():
         name = "frr_window_" + suffix
+        descriptions = {
+            "loss_pct": "Fraction of packets lost in the sampled window.",
+            "mean_ms": "Reply-weighted average round-trip time in seconds.",
+            "p95_ms": "Nearest-rank 95th percentile of probe means in seconds.",
+            "down_probes": "Probes with no replies in the current window.",
+        }
+        lines.append(f"# HELP {name} {descriptions[key]}")
         lines.append(f"# TYPE {name} gauge")
         for row in data["links"]:
             labels = f'node="{row["node"]}",peer="{row["peer"]}",source="{data["source"]}"'
