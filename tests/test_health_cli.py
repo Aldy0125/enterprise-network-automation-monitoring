@@ -79,3 +79,8 @@ class MonitorCLI(unittest.TestCase):
         text = self.invoke()[1]
         self.assertIn("longest outage 2 probes", text)
         self.assertIn("timed replies 36/36", text)
+
+    def test_invalid_live_threshold(self):
+        with patch.object(cli.probe, "collect") as collect:
+            self.assertEqual(self.invoke("--live", "--threshold", "nan")[0], 2)
+            collect.assert_not_called()

@@ -47,9 +47,13 @@ def parse(node, output):
     return Sample(node, sent, received, average)
 
 
-def state(sample, threshold=50.0):
+def validate_threshold(threshold):
     if type(threshold) not in (int, float) or not math.isfinite(threshold) or threshold <= 0:
         raise ValueError("threshold must be positive and finite")
+
+
+def state(sample, threshold=50.0):
+    validate_threshold(threshold)
     if not sample.received:
         return "down"
     if sample.loss or (sample.avg_ms is not None and sample.avg_ms >= threshold):

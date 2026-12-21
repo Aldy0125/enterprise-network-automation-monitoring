@@ -4,7 +4,7 @@ from pathlib import Path
 import sys
 
 from . import dashboard, probe, reports
-from .core import Sample, state
+from .core import Sample, state, validate_threshold
 
 FORMATS = {"html": dashboard.html, "text": reports.console, "json": reports.serialize, "csv": reports.csv_text,
            "prometheus": reports.prometheus, "events": reports.timeline}
@@ -32,6 +32,7 @@ def main(argv=None):
         if options and not args.live:
             raise ValueError("probe options require --live")
         limit = 50 if args.threshold is None else args.threshold
+        validate_threshold(limit)
         if args.input:
             if not args.input.is_file():
                 raise ValueError("expected a capture file")
