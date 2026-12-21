@@ -84,3 +84,18 @@ class MonitorCLI(unittest.TestCase):
         with patch.object(cli.probe, "collect") as collect:
             self.assertEqual(self.invoke("--live", "--threshold", "nan")[0], 2)
             collect.assert_not_called()
+
+    def test_private_output(self):
+        import os
+        import stat
+
+        if os.name != "posix":
+            self.skipTest("POSIX permissions")
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "private.json"
+            alias = Path(folder) / "alias"
+            alias.symlink_to(path)
+            self.assertEqual(self.invoke("--output", str(alias))[0], 2)
+            self.assertFalse(path.exists())
+            self.assertEqual(self.invoke("--output", str(path))[0], 0)
+            self.assertEqual(stat.S_IMODE(path.stat().st_mode) & 0o077, 0)

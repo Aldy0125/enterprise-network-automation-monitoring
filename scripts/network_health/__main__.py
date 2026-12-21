@@ -1,5 +1,6 @@
 """Inspect sample data by default or opt in to read-only FRR probes."""
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -50,11 +51,10 @@ def main(argv=None):
             data = reports.report(samples, data["source"], data["threshold_ms"])
         content = FORMATS[args.format](data)
         if args.output:
-            import os
+            def private_file(path, flags):
+                return os.open(path, flags, 0o600)
 
-            with args.output.open("x", encoding="utf-8") as stream:
-                if hasattr(os, "fchmod"):
-                    os.fchmod(stream.fileno(), 0o600)
+            with open(args.output, "x", encoding="utf-8", opener=private_file) as stream:
                 stream.write(content + "\n")
         else:
             print(content)
