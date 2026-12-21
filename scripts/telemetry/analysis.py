@@ -130,3 +130,17 @@ def reconcile(items, inventory, expected):
         observed[device] = dict(unique=0, missing=expected, gaps=gaps([], expected),
                                 expected=expected, loss_pct=100, duplicates=0, late=0)
     return observed
+
+
+def violations(stats, max_loss=0):
+    if not 0 <= max_loss <= 100:
+        raise ValueError("invalid loss budget")
+    failures = []
+    for device, row in sorted(stats.items()):
+        if not row["unique"]:
+            failures.append(f"{device}: silent")
+        elif row["missing"] * 100 > max_loss * row["expected"]:
+            failures.append(f"{device}: loss budget exceeded")
+        if row.get("clock_errors"):
+            failures.append(f"{device}: inconsistent sampling clock")
+    return failures

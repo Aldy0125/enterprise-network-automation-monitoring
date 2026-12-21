@@ -144,3 +144,8 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(stats["lab-west"]["loss_pct"], 100)
         with self.assertRaisesRegex(ValueError, "unregistered"):
             analysis.reconcile(simulate.stream("unknown", 2), self.data, 2)
+
+    def test_budget(self):
+        stats = analysis.quality(simulate.stream("lab-east", 9), 10)
+        self.assertFalse(analysis.violations(stats, 10))
+        self.assertTrue(analysis.violations(stats, 9.9))
