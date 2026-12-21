@@ -95,3 +95,9 @@ class TelemetryTests(unittest.TestCase):
     def test_capture(self):
         with self.assertRaisesRegex(ValueError, "line 2"):
             list(analysis.capture([model.encode(self.sample()), "bad"]))
+
+    def test_conflict(self):
+        row = self.sample()
+        self.assertEqual(analysis.groups([row, row])["lab-east"], [row])
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            analysis.groups([row, {**row, "pm25": 0}])

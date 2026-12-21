@@ -14,3 +14,17 @@ def capture(lines):
             yield decode(line)
         except ValueError as error:
             raise ValueError(f"line {number}: {error}") from error
+
+
+def groups(items):
+    result = defaultdict(dict)
+    for item in items:
+        reading(item)
+        rows = result[item["device"]]
+        seq = item["sequence"]
+        if seq in rows and rows[seq] != item:
+            raise ValueError(f"conflicting sequence {seq} for {item['device']}")
+        rows[seq] = item
+    if not result:
+        raise ValueError("empty stream")
+    return {name: [rows[k] for k in sorted(rows)] for name, rows in sorted(result.items())}
