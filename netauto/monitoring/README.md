@@ -99,3 +99,11 @@ python -m unittest discover -s tests -v
 ```
 
 Validasi ini membaca YAML/JSON dan memeriksa konsistensi konfigurasi. Ia tidak menjalankan Compose atau menguji reachability aktual.
+
+## Data plane dan management plane
+
+Blackbox Exporter memeriksa IP management dari stack monitoring. [Network Health Monitor](network-health.md) mengukur jalur antar-loopback dari kedua router FRR. Jika hanya jalur loopback gagal, periksa adjacency dan route OSPF pada lab sebelum menyimpulkan router mati.
+
+    python -m scripts.network_health --demo --format prometheus
+
+Perintah ini menghasilkan teks metrik sekali jalan. Tidak ada endpoint HTTP baru. Gunakan label source="lab" untuk memisahkan seri aktual dari demo. Metrik loss_ratio memakai rentang 0–1. Mean dan P95 memakai detik. Seri waktu tempuh tidak diterbitkan ketika seluruh pengukuran tidak memiliki data RTT.

@@ -44,6 +44,7 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - [x] Grafana datasource dan dashboard provisioning
 - [x] Rule Prometheus untuk router management yang tidak terjangkau
 - [x] Validator statis untuk keamanan Compose, target inventory, dashboard, dan alert
+- [x] Monitor ICMP antar-loopback, replay JSON, dan laporan HTML offline dengan tes simulasi
 - [ ] Deploy stack setelah lab aktif dan verifikasi Prometheus targets
 - [ ] Pastikan dashboard Grafana menampilkan probe aktual
 - [ ] Tambahkan SNMP/interface counters dan metrik trafik
