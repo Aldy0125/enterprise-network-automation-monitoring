@@ -26,4 +26,9 @@ def validate(data):
     for device in data["devices"]:
         if not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", device):
             raise ValueError(f"invalid device name: {device}")
+    addresses = [data["broker"], *data["devices"].values()]
+    if not all(isinstance(a, str) for a in addresses):
+        raise ValueError("addresses must be IPv4 strings")
+    if len(set(map(IPv4Address, addresses))) != len(addresses):
+        raise ValueError("duplicate device address")
     return data

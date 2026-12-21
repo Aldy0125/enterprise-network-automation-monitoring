@@ -13,3 +13,8 @@ class TelemetryTests(unittest.TestCase):
         self.data["devices"]["lab/#"] = "10.10.40.11"
         with self.assertRaises(ValueError):
             model.validate(self.data)
+
+    def test_duplicates(self):
+        self.data["devices"]["lab-west"] = self.data["devices"]["lab-east"]
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            model.validate(self.data)
