@@ -101,3 +101,7 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(analysis.groups([row, row])["lab-east"], [row])
         with self.assertRaisesRegex(ValueError, "conflicting"):
             analysis.groups([row, {**row, "pm25": 0}])
+
+    def test_late(self):
+        a, b = simulate.stream("lab-east", 2)
+        self.assertEqual(analysis.delivery([b, a, b])["lab-east"], {"late": 1, "duplicates": 1})

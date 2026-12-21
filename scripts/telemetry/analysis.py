@@ -28,3 +28,19 @@ def groups(items):
     if not result:
         raise ValueError("empty stream")
     return {name: [rows[k] for k in sorted(rows)] for name, rows in sorted(result.items())}
+
+
+def delivery(items):
+    seen = defaultdict(set)
+    highest = defaultdict(int)
+    out = {}
+    for item in items:
+        device, seq = item["device"], item["sequence"]
+        stats = out.setdefault(device, {"duplicates": 0, "late": 0})
+        if seq in seen[device]:
+            stats["duplicates"] += 1
+        elif seq < highest[device]:
+            stats["late"] += 1
+        highest[device] = max(highest[device], seq)
+        seen[device].add(seq)
+    return out
