@@ -54,3 +54,18 @@ def transport(items, device, drop=0, duplicate=0):
         yield item
         if match and duplicate and item["sequence"] % duplicate == 0:
             yield item.copy()
+
+
+def reorder(items, device):
+    pending = None
+    for item in items:
+        if item["device"] != device:
+            yield item
+        elif pending is None:
+            pending = item
+        else:
+            yield item
+            yield pending
+            pending = None
+    if pending is not None:
+        yield pending

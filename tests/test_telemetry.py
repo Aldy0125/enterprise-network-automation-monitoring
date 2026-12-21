@@ -87,3 +87,7 @@ class TelemetryTests(unittest.TestCase):
     def test_transport(self):
         out = simulate.transport(simulate.stream("lab-east", 6), "lab-east", 3, 2)
         self.assertEqual([r["sequence"] for r in out], [1, 2, 2, 4, 4, 5])
+
+    def test_reorder(self):
+        items = simulate.reorder(simulate.stream("lab-east", 5), "lab-east")
+        self.assertEqual([r["sequence"] for r in items], [2, 1, 4, 3, 5])
