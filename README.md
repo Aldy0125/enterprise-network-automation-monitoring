@@ -2,7 +2,7 @@
 
 Platform jaringan enterprise **virtual** yang dikonfigurasi secara otomatis dan dipantau secara bertahap, termasuk segmen IoT yang terisolasi. Proyek ini dibangun sebagai portofolio jaringan komputer dengan fokus pada Infrastructure as Code, otomasi konfigurasi, dan bukti pengujian yang dapat direproduksi.
 
-> **Status per 19 Desember 2026.** Inventori YAML, template Jinja2, playbook render lokal, definisi lab Containerlab dua router FRR, validator topologi, tooling backup/drift, runtime preflight, OSPF verification, dan konfigurasi monitoring Prometheus/Grafana sudah tersedia. **Lab dan monitoring stack belum di-deploy**; tidak ada hasil runtime OSPF, ping, ICMP monitoring, VLAN, atau IoT yang diklaim berhasil.
+> **Status lab.** Inventori YAML, template Jinja2, playbook render lokal, definisi lab Containerlab dua router FRR, validator topologi, tooling backup/drift, runtime preflight, OSPF verification, dan konfigurasi monitoring Prometheus/Grafana sudah tersedia. **Lab dan monitoring stack belum di-deploy**; tidak ada hasil runtime OSPF, ping, ICMP monitoring, VLAN, atau IoT yang diklaim berhasil.
 
 ## Tujuan
 
@@ -149,6 +149,14 @@ Alamat awal lab:
 
 Segmen data menggunakan OSPF Area 0 pada konfigurasi startup. Ini adalah rancangan konfigurasi, bukan hasil pengujian runtime.
 
+## Network Health Monitor
+
+Buat laporan HTML dari simulasi gangguan dan pemulihan dua arah tanpa koneksi ke router.
+
+    python -m scripts.network_health --demo --format html --output health-demo.html
+
+Buka health-demo.html untuk meninjau kehilangan paket, tren RTT, dan perubahan status. [Panduan monitor](netauto/monitoring/network-health.md) menjelaskan opsi pengukuran langsung, replay JSON, ekspor CSV dan metrik Prometheus. Hasil demo bersifat sintetis. Pengujian langsung masih menunggu lab aktif.
+
 ## Simulasi VLAN dan ACL
 
 Jalankan dua contoh berikut tanpa menyalakan lab. Perintah pertama menampilkan matriks akses. Perintah kedua memeriksa apakah sensor IoT dapat memulai koneksi ke broker pada VLAN SERVERS.
@@ -160,7 +168,7 @@ Jalankan dua contoh berikut tanpa menyalakan lab. Perintah pertama menampilkan m
 
 ## Teknologi
 
-- **Jaringan:** Containerlab, FRRouting, Linux bridge; VLAN, OSPF, dan ACL sebagai tahap lanjutan.
+- **Jaringan:** Containerlab, FRRouting, Linux bridge; OSPF Area 0 dalam konfigurasi awal, simulasi VLAN dan ACL secara offline.
 - **Otomasi:** Ansible, Jinja2, Python.
 - **Pemantauan:** Prometheus, Blackbox Exporter, Grafana (ICMP tahap awal).
 - **IoT (rencana):** MQTT (Mosquitto), sensor simulasi Python.
