@@ -35,6 +35,13 @@ def run(args):
             if not rows:
                 raise ValueError("all samples dropped")
         return "\n".join(model.encode(row) for row in rows), 0
+    if args.action == "inspect":
+        with args.capture.open(encoding="utf-8") as source:
+            items = list(analysis.capture(source))
+        stats = analysis.report(items, args.expected)
+        if set(stats) - set(data["devices"]):
+            raise ValueError("unregistered device in capture")
+        return json.dumps(stats, indent=2), 0
     return json.dumps(checks, indent=2), 0
 
 
@@ -53,6 +60,9 @@ def main(argv=None):
     gen.add_argument("--drop", type=int, default=0, help="drop every Nth sample")
     gen.add_argument("--duplicate", type=int, default=0, help="repeat every Nth delivered sequence")
     gen.add_argument("--reorder", action="store_true", help="swap adjacent deliveries")
+    replay = commands.add_parser("inspect", help="analyze a JSON Lines file")
+    replay.add_argument("capture", type=Path)
+    replay.add_argument("--expected", type=int, help="samples per sensor including lost packets")
     args = parser.parse_args(argv)
     try:
         text, status = run(args)

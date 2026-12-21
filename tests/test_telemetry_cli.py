@@ -53,3 +53,11 @@ class TelemetryCLI(unittest.TestCase):
         out = self.call(*args, "--drop", "3", "--duplicate", "2", "--reorder")[1]
         self.assertEqual([json.loads(r)["sequence"] for r in out.splitlines()], [2, 1, 4, 2, 4])
         self.assertEqual(self.call(*args, "--drop", "1")[0], 2)
+
+    def test_inspect(self):
+        out = self.call("generate", "--count", "2")[1]
+        self.path.write_text(out)
+        stats = json.loads(self.call("inspect", str(self.path), "--expected", "4")[1])
+        self.assertEqual(stats["lab-east"]["loss_pct"], 50)
+        self.path.write_text(out + "bad")
+        self.assertIn("line 7", self.call("inspect", str(self.path))[2])
