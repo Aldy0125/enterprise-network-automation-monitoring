@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from scripts.telemetry import model, simulate
+from scripts.telemetry import analysis, model, simulate
 
 
 class TelemetryTests(unittest.TestCase):
@@ -91,3 +91,7 @@ class TelemetryTests(unittest.TestCase):
     def test_reorder(self):
         items = simulate.reorder(simulate.stream("lab-east", 5), "lab-east")
         self.assertEqual([r["sequence"] for r in items], [2, 1, 4, 3, 5])
+
+    def test_capture(self):
+        with self.assertRaisesRegex(ValueError, "line 2"):
+            list(analysis.capture([model.encode(self.sample()), "bad"]))
