@@ -115,3 +115,9 @@ class TelemetryTests(unittest.TestCase):
         rows = simulate.transport(simulate.stream("lab-east", 10), "lab-east", 5, 3)
         s = analysis.quality(rows, 10)["lab-east"]
         self.assertEqual((s["unique"], s["duplicates"], s["loss_pct"]), (8, 3, 20))
+
+    def test_clock(self):
+        a, _, b = simulate.stream("lab-east", 3)
+        self.assertEqual(analysis.clock_errors([a, b]), [])
+        b["timestamp"] = a["timestamp"]
+        self.assertEqual(analysis.clock_errors([a, b])[0]["offset_seconds"], -1200)

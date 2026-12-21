@@ -73,3 +73,13 @@ def quality(items, expected=None):
         stats[device].update(unique=len(rows), missing=missing, gaps=ranges, expected=total,
                              loss_pct=round(100 * missing / total, 4))
     return stats
+
+
+def clock_errors(rows, period=600):
+    errors = []
+    for a, b in zip(rows, rows[1:]):
+        delta = datetime.fromisoformat(b["timestamp"][:-1]) - datetime.fromisoformat(a["timestamp"][:-1])
+        offset = int(delta.total_seconds()) - period * (b["sequence"] - a["sequence"])
+        if offset:
+            errors.append({"sequence": b["sequence"], "offset_seconds": offset})
+    return errors
