@@ -71,3 +71,9 @@ class TelemetryTests(unittest.TestCase):
         self.assertGreater(rows[72]["light"], rows[0]["light"])
         self.assertEqual(rows, list(simulate.stream("lab-east")))
         self.assertNotEqual(rows[0]["pm25"], next(simulate.stream("lab-west"))["pm25"])
+
+    def test_fleet(self):
+        rows = list(simulate.fleet(self.data, 2))
+        self.assertEqual(len(rows), 6)
+        self.assertEqual([r["sequence"] for r in rows], [1, 1, 1, 2, 2, 2])
+        self.assertEqual(rows[3]["timestamp"], "2026-01-01T00:10:00Z")

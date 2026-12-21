@@ -26,3 +26,10 @@ def stream(device, count=144, seed=42):
                    light=round(15 + daylight * 750, 2),
                    noise=round(40 + daylight * 19 + rng.uniform(-3, 3), 2))
         yield reading(row)
+
+
+def fleet(data, count=144, seed=42):
+    devices = sorted(validate(data)["devices"])
+    streams = [stream(device, count, seed) for device in devices]
+    for batch in zip(*streams):
+        yield from batch
