@@ -21,6 +21,10 @@ def run(args):
             rows = simulate.stream(args.device, args.count, args.seed)
         else:
             rows = simulate.fleet(data, args.count, args.seed)
+        if args.episode:
+            if not args.device or sum(args.episode) - 1 > args.count:
+                raise ValueError("specify a device and an episode inside the simulated window")
+            rows = simulate.episode(rows, args.device, *args.episode)
         return "\n".join(model.encode(row) for row in rows), 0
     return json.dumps(checks, indent=2), 0
 
@@ -36,6 +40,7 @@ def main(argv=None):
     gen.add_argument("--count", type=int, default=144)
     gen.add_argument("--seed", type=int, default=42)
     gen.add_argument("--device", help="generate a single registered sensor")
+    gen.add_argument("--episode", type=int, nargs=2, metavar=("FIRST", "LENGTH"))
     args = parser.parse_args(argv)
     try:
         text, status = run(args)
