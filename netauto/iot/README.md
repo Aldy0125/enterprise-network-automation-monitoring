@@ -29,3 +29,21 @@ Contoh memuat sembilan pesan yang diterima. Dua pesan adalah duplikat, sehingga 
 Urutan simulasi adalah perubahan nilai sensor, penghilangan setiap sampel ke-N, duplikasi berdasarkan nomor urut, lalu pertukaran pasangan pesan. Paket terlambat masih dihitung jika akhirnya diterima. Dua nilai yang berbeda untuk satu nomor urut menyebabkan penolakan.
 
 Kode 0 berarti analisis berhasil. Kode 1 menandai pelanggaran saat --max-loss dipakai, termasuk jam sensor yang tidak konsisten atau sensor diam. Kode 2 menandai masukan atau file yang tidak valid. Format laporan tersedia dalam JSON, CSV, events dan Prometheus.
+
+## Transfer ke Enviro AI Dashboard
+
+    python -m scripts.telemetry generate --device lab-east --count 288 --episode 200 6 --output telemetry-reports/lab-east.jsonl
+
+Pilih satu sensor untuk satu seri waktu. Data contoh mencakup dua hari dengan kenaikan PM2.5 dan CO₂ mulai sampel ke-200. Gunakan file JSONL ini sebagai masukan modul dataset.telemetry di repo Enviro AI Dashboard.
+
+| Bidang | Arti |
+|---|---|
+| version | Bilangan bulat 1 |
+| device | Identitas sensor huruf kecil, angka dan tanda hubung |
+| sequence | Nomor sampel mulai 1 per sensor |
+| timestamp | Waktu UTC berakhiran Z, presisi detik |
+| temperature, humidity | Suhu dalam °C dan kelembapan relatif dalam persen |
+| pm25, co2 | Konsentrasi simulasi dalam µg/m³ dan ppm |
+| light, noise | Nilai simulasi dalam lux dan dB |
+
+Satu baris UTF-8 berisi tepat satu objek JSON. Batas pembaca adalah 4.096 byte per baris termasuk pemisah baris, 65.536 pesan, dan 32 MiB per file. Data sintetis hanya untuk pengujian perangkat lunak.
