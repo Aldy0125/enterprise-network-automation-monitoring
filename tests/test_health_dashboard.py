@@ -18,3 +18,7 @@ class DashboardTests(unittest.TestCase):
         self.assertEqual(self.html.count("0–82.00 ms"), 2)
         self.assertEqual(self.html.count("<rect "), 24)
         self.assertIn("Probe 8: n/a", self.html)
+
+    def test_strip(self):
+        self.assertEqual(self.html.count('class="down" title='), 2)
+        self.assertIn("Longest outage 2 probes", self.html)

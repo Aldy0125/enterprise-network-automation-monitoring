@@ -18,7 +18,16 @@ def latency(samples, scale):
             + "".join(bars) + "</svg>")
 
 
-def card(row, samples, scale):
+def strip(samples, threshold):
+    cells = []
+    for i, sample in enumerate(samples, 1):
+        status = state(sample, threshold)
+        title = f"Probe {i}: {status}, {number(sample.loss)}% loss"
+        cells.append(f'<span class="{status}" title="{title}"></span>')
+    return '<div class="strip" aria-hidden="true">' + "".join(cells) + '</div>'
+
+
+def card(row, samples, scale, threshold):
     return f"""<article>
     <p class="eyebrow">{escape(row['node'])} → {escape(row['peer'])}</p>
     <h2 class="{row['latest']}">{row['latest'].title()} <small>latest probe</small></h2>
@@ -29,6 +38,8 @@ def card(row, samples, scale):
       <div><dt>Replies</dt><dd>{row['received']} / {row['sent']}</dd></div>
     </dl>
     {latency(samples, scale)}
+    {strip(samples, threshold)}
+    <small>{row['down_probes']} lost probes · Longest outage {row['longest_down']} probes</small>
     </article>"""
 
 
@@ -42,6 +53,8 @@ h1 { font-size: clamp(1.8rem, 4vw, 3rem); letter-spacing: -.04em }
 .eyebrow { font: 600 .85rem/1.6 monospace; letter-spacing: .025em; overflow-wrap: anywhere }
 header .eyebrow { color: #77e3c5 }
 .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 365px),1fr)); gap: 18px }
+.strip { display: flex; gap: 1px; margin: 8px 0 }
+.strip span { flex: 1; height: 10px; background: currentColor }
 svg { display: block; width: 100% }
 article, section { margin-top: 20px; background: white; border: 1px solid #d6e0e9; border-radius: 16px; padding: 22px }
 small, dt { font-size: .85rem; font-weight: 400; color: #526679 }
@@ -55,7 +68,7 @@ dd { font-weight: 650; font-size: 1.2rem }
 def html(data):
     samples = [Sample(**s) for s in data["samples"]]
     scale = max(1, max(s.avg_ms or 0 for s in samples))
-    cards = "".join(card(row, [s for s in samples if s.node == row["node"]], scale)
+    cards = "".join(card(row, [s for s in samples if s.node == row["node"]], scale, data["threshold_ms"])
                     for row in data["links"])
     source = "DEMO · Synthetic data" if data["source"] == "demo" else "LAB · Recorded samples"
     return f"""<!doctype html>
@@ -65,4 +78,6 @@ def html(data):
 <body><main><header><p class="eyebrow">{source}</p>
 <h1>Network health</h1><p>{len(data['samples'])} probes · RTT threshold {data['threshold_ms']} ms</p>
 </header><div class="links">{cards}</div>
+<p>Probe order, oldest first · <b class="healthy">Healthy</b> /
+<b class="degraded">Degraded</b> / <b class="down">Down</b> / Unknown</p>
 </main></body></html>"""
