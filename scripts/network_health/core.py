@@ -33,10 +33,10 @@ class Sample:
 
 
 def parse(node, output):
-    match = re.search(r"(?m)^\s*(\d+) packets? transmitted,\s*(\d+) (?:packets? )?received\b", output)
-    if not match:
-        raise ValueError("missing ping summary")
-    sent, received = map(int, match.groups())
+    matches = re.findall(r"(?m)^\s*(\d+) packets? transmitted,\s*(\d+) (?:packets? )?received\b", output)
+    if len(matches) != 1:
+        raise ValueError("expected exactly one ping summary")
+    sent, received = map(int, matches[0])
     timing = re.search(r"(?:round-trip|rtt)\s+min/avg/max(?:/mdev)?\s*=\s*([\d./]+)\s*ms", output)
     average = None
     if timing:

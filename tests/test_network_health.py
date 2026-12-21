@@ -133,3 +133,10 @@ class HealthTests(unittest.TestCase):
         for node, delay in [([], 1), (R1, 1e308), (R1, float("nan")), (R1, float("inf"))]:
             with self.subTest(node=node, delay=delay), self.assertRaises(ValueError):
                 core.Sample(node, 1, 1, delay)
+
+    def test_combined_transcript(self):
+        first = "3 packets transmitted, 0 received\n"
+        second = "3 packets transmitted, 3 received\n"
+        for text in ("", "ping: not found", first + second):
+            with self.assertRaises(ValueError):
+                core.parse(R1, text)
