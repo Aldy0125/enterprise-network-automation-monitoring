@@ -3,10 +3,10 @@ import argparse
 from pathlib import Path
 import sys
 
-from . import probe, reports
+from . import dashboard, probe, reports
 from .core import Sample, state
 
-FORMATS = {"text": reports.console, "json": reports.serialize, "csv": reports.csv_text,
+FORMATS = {"html": dashboard.html, "text": reports.console, "json": reports.serialize, "csv": reports.csv_text,
            "prometheus": reports.prometheus, "events": reports.timeline}
 
 
