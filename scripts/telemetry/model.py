@@ -1,0 +1,29 @@
+"""Campus sensor inventory and message contracts."""
+from datetime import datetime
+from ipaddress import IPv4Address
+import json
+import math
+from pathlib import Path
+import re
+
+from scripts import segmentation
+
+DEFAULT = Path(__file__).resolve().parents[2] / "netauto/iot/devices.json"
+CHANNELS = ("temperature", "humidity", "pm25", "co2", "light", "noise")
+
+
+def inventory(path=DEFAULT):
+    data = segmentation.load(path)
+    if not isinstance(data, dict) or set(data) != {"broker", "devices"}:
+        raise ValueError("expected broker and devices")
+    devices = data["devices"]
+    if not isinstance(devices, dict) or not 1 <= len(devices) <= 32:
+        raise ValueError("expected 1 to 32 devices")
+    return validate(data)
+
+
+def validate(data):
+    for device in data["devices"]:
+        if not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", device):
+            raise ValueError(f"invalid device name: {device}")
+    return data
