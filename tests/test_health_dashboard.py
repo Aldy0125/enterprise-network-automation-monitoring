@@ -30,3 +30,10 @@ class DashboardTests(unittest.TestCase):
     def test_table(self):
         self.assertEqual(self.html.count("<tr><td>"), 24)
         self.assertIn("<td>0/3</td><td>100.00</td><td>n/a</td>", self.html)
+
+    def test_missing_latency(self):
+        data = reports.report([core_sample for core_sample in probe.demo() if core_sample.received == 0], "lab")
+        html = dashboard.html(data)
+        self.assertIn("n/a ms", html)
+        self.assertNotIn("Synthetic data", html)
+        self.assertIn("No state changes", html)

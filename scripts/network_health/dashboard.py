@@ -59,6 +59,14 @@ header .eyebrow { color: #77e3c5 }
 table { width: 100%; text-align: left; border-collapse: collapse; font-variant-numeric: tabular-nums }
 th, td { padding: 10px; white-space: nowrap; border-bottom: 1px solid #dee7ee }
 summary { cursor: pointer; font-weight: bold }
+footer { margin-top: 20px; color: #4b5c6a; font-size: .9rem }
+@media print {
+    body { background: white }
+    main { padding: 0 }
+    header, header .eyebrow { color: #14283d; background: none; padding: 0 }
+    article, tr { break-inside: avoid }
+    .strip span { print-color-adjust: exact }
+}
 svg { display: block; width: 100% }
 article, section { margin-top: 20px; background: white; border: 1px solid #d6e0e9; border-radius: 16px; padding: 22px }
 small, dt { font-size: .85rem; font-weight: 400; color: #526679 }
@@ -105,4 +113,6 @@ def html(data):
 <b class="degraded">Degraded</b> / <b class="down">Down</b> / Unknown</p>
 {events(data)}
 {table(samples, data['threshold_ms'])}
+<footer>Loss uses all packets. Mean RTT uses replies with timing. P95 uses probe averages.
+Missing RTT is shown as n/a. This report is a snapshot.</footer>
 </main></body></html>"""
