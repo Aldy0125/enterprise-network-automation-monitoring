@@ -58,3 +58,9 @@ class TelemetryTests(unittest.TestCase):
         for key, bad in [("humidity",101), ("pm25",-1), ("temperature",float("inf")), ("light",True)]:
             with self.assertRaises(ValueError):
                 model.reading({**self.sample(), key: bad})
+
+    def test_codec(self):
+        text = model.encode(self.sample())
+        self.assertEqual(model.decode(text), self.sample())
+        with self.assertRaises(ValueError):
+            model.decode('{"sequence":2,' + text[1:])

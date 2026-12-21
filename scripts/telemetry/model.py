@@ -93,3 +93,16 @@ def reading(item):
     if any(item[k] < 0 for k in ("pm25", "light", "co2")):
         raise ValueError("negative concentration or light")
     return item
+
+
+def encode(item):
+    return json.dumps(reading(item), allow_nan=False, sort_keys=True, separators=(",", ":"))
+
+
+def decode(line):
+    if len(line.encode("utf-8")) > 4096:
+        raise ValueError("reading exceeds 4096 bytes")
+    try:
+        return reading(json.loads(line, object_pairs_hook=segmentation.unique_keys))
+    except RecursionError as error:
+        raise ValueError("nested record") from error
