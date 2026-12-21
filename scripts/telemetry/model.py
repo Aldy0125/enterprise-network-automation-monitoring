@@ -24,7 +24,7 @@ def inventory(path=DEFAULT):
 
 def validate(data):
     for device in data["devices"]:
-        if not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", device):
+        if device == "collector" or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", device):
             raise ValueError(f"invalid device name: {device}")
     addresses = [data["broker"], *data["devices"].values()]
     if not all(isinstance(a, str) for a in addresses):
@@ -56,7 +56,7 @@ def audit(data, plan):
 
 
 def topic(device):
-    if not isinstance(device, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", device):
+    if device == "collector" or not isinstance(device, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", device):
         raise ValueError("invalid device")
     return f"campus/{device}/readings"
 
@@ -64,8 +64,6 @@ def topic(device):
 def broker_acl(data):
     lines = []
     for device in sorted(validate(data)["devices"]):
-        if device == "collector":
-            raise ValueError("reserved collector identity")
         lines.extend([f"user {device}", f"topic write {topic(device)}", ""])
     lines.extend(["user collector", "topic read campus/+/readings"])
     return "\n".join(lines)

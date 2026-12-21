@@ -1,6 +1,6 @@
 """Deterministic ten-minute sensor streams. No sockets or broker required."""
 from datetime import datetime, timedelta, timezone
-from math import cos, pi, sin
+from math import cos, pi
 from random import Random
 
 from .model import reading, validate

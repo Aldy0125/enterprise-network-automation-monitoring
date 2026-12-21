@@ -149,3 +149,10 @@ class TelemetryTests(unittest.TestCase):
         stats = analysis.quality(simulate.stream("lab-east", 9), 10)
         self.assertFalse(analysis.violations(stats, 10))
         self.assertTrue(analysis.violations(stats, 9.9))
+
+    def test_reserved(self):
+        self.data["devices"]["collector"] = "10.10.40.10"
+        with self.assertRaises(ValueError):
+            model.validate(self.data)
+        with self.assertRaises(ValueError):
+            model.reading({**self.sample(), "device": "collector"})
