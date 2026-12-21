@@ -33,3 +33,12 @@ def fleet(data, count=144, seed=42):
     streams = [stream(device, count, seed) for device in devices]
     for batch in zip(*streams):
         yield from batch
+
+
+def episode(items, device, start, length):
+    if type(start) is not int or type(length) is not int or min(start, length) < 1:
+        raise ValueError("invalid episode range")
+    for item in items:
+        if item["device"] == device and start <= item["sequence"] < start + length:
+            item = {**item, "pm25": round(item["pm25"] + 95, 2), "co2": round(item["co2"] + 650, 2)}
+        yield reading(item)
