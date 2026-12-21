@@ -25,3 +25,7 @@ class TelemetryCLI(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(len(json.loads(out)), 6)
         self.assertEqual(self.call("--inventory", str(self.path), "audit")[0], 2)
+
+    def test_acl(self):
+        self.assertIn("user collector", self.call("acl")[1])
+        self.assertEqual(self.call("acl")[1].count("topic write"), 3)

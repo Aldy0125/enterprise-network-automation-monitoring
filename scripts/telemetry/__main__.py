@@ -12,6 +12,8 @@ def run(args):
     data = model.inventory(args.inventory)
     plan = segmentation.load(args.plan)
     checks = model.audit(data, plan)
+    if args.action == "acl":
+        return model.broker_acl(data), 0
     return json.dumps(checks, indent=2), 0
 
 
@@ -21,6 +23,7 @@ def main(argv=None):
     parser.add_argument("--plan", type=Path, default=segmentation.DEFAULT)
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("audit", help="check the modeled broker flows")
+    commands.add_parser("acl", help="preview Mosquitto topic permissions")
     args = parser.parse_args(argv)
     try:
         text, status = run(args)
