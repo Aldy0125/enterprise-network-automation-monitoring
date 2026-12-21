@@ -40,6 +40,14 @@ jobs:
           python -m scripts.network_health --input "$report_dir/demo.json" --format html --output "$report_dir/demo.html"
           grep -q "Synthetic data" "$report_dir/demo.html"
           python -m scripts.network_health --demo --fail-on latest
+      - name: Check modeled MQTT access and offline fleet delivery
+        run: |
+          set -euo pipefail
+          python -m scripts.telemetry audit
+          capture="$RUNNER_TEMP/telemetry.jsonl"
+          python -m scripts.telemetry generate --count 144 --output "$capture"
+          python -m scripts.telemetry inspect "$capture" --fleet --expected 144 --max-loss 0 --format csv
+          python -m scripts.telemetry inspect netauto/iot/example.jsonl --expected 8 --max-loss 12.5 --format events
       - name: Validate Compose model without starting containers
         working-directory: netauto/monitoring
         env:
