@@ -28,3 +28,13 @@ def metrics(stats):
             value = row[key] if key != "loss_pct" else row["missing"] / row["expected"]
             lines.append(f'{metric}{{device="{device}"}} {value:.10g}')
     return "\n".join(lines)
+
+
+def timeline(stats):
+    lines = ["device,first_sequence,last_sequence,event"]
+    for device, row in sorted(stats.items()):
+        spans = [(a, b, "missing") for a, b in row["gaps"]]
+        spans.extend((e["start"], e["end"], "pm25") for e in row.get("excursions", []))
+        spans.extend((e["sequence"], e["sequence"], "clock") for e in row.get("clock_errors", []))
+        lines.extend(f"{device},{a},{b},{event}" for a, b, event in sorted(spans))
+    return "\n".join(lines)

@@ -99,3 +99,10 @@ class TelemetryCLI(unittest.TestCase):
         self.path.write_text(self.call("generate", "--count", "2")[1])
         text = self.call("inspect", str(self.path), "--expected", "4", "--format", "prometheus")[1]
         self.assertIn('campus_capture_loss_ratio{device="lab-west"} 0.5', text)
+
+    def test_timeline(self):
+        self.path.write_text(self.call("generate", "--count", "4", "--device", "lab-east",
+                                       "--drop", "3", "--episode", "1", "4")[1])
+        out = self.call("inspect", str(self.path), "--format", "events")[1]
+        self.assertIn("lab-east,3,3,missing", out)
+        self.assertIn("lab-east,1,2,pm25", out)
