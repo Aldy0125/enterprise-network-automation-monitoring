@@ -14,6 +14,9 @@ def run(args):
     checks = model.audit(data, plan)
     if args.action == "acl":
         return model.broker_acl(data), 0
+    if args.action == "generate":
+        rows = simulate.fleet(data, args.count, args.seed)
+        return "\n".join(model.encode(row) for row in rows), 0
     return json.dumps(checks, indent=2), 0
 
 
@@ -24,6 +27,9 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="action", required=True)
     commands.add_parser("audit", help="check the modeled broker flows")
     commands.add_parser("acl", help="preview Mosquitto topic permissions")
+    gen = commands.add_parser("generate", help="emit one JSON object per sample")
+    gen.add_argument("--count", type=int, default=144)
+    gen.add_argument("--seed", type=int, default=42)
     args = parser.parse_args(argv)
     try:
         text, status = run(args)

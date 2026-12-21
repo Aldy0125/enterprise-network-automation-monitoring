@@ -29,3 +29,10 @@ class TelemetryCLI(unittest.TestCase):
     def test_acl(self):
         self.assertIn("user collector", self.call("acl")[1])
         self.assertEqual(self.call("acl")[1].count("topic write"), 3)
+
+    def test_generate(self):
+        args = ("generate", "--count", "3")
+        out = self.call(*args)[1]
+        self.assertEqual(len(out.splitlines()), 9)
+        self.assertNotEqual(out, self.call(*args, "--seed", "9")[1])
+        self.assertEqual(self.call("generate", "--count", "0")[0], 2)
