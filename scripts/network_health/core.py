@@ -15,14 +15,14 @@ class Sample:
     avg_ms: float | None = None
 
     def __post_init__(self):
-        if self.node not in ROUTERS:
+        if not isinstance(self.node, str) or self.node not in ROUTERS:
             raise ValueError("unexpected router")
         if type(self.sent) is not int or type(self.received) is not int:
             raise ValueError("expected integer counters")
         if not 0 <= self.received <= self.sent or self.sent == 0:
             raise ValueError("invalid packet counts")
         if self.avg_ms is not None:
-            if type(self.avg_ms) not in (int, float) or not math.isfinite(self.avg_ms) or self.avg_ms < 0:
+            if type(self.avg_ms) not in (int, float) or not math.isfinite(self.avg_ms) or not 0 <= self.avg_ms <= 35000:
                 raise ValueError("invalid round trip time")
             if not self.received:
                 raise ValueError("latency requires a reply")

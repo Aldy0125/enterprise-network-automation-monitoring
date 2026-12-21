@@ -128,3 +128,8 @@ class HealthTests(unittest.TestCase):
         text = reports.timeline(reports.report(probe.demo(), "demo"))
         self.assertIn("down -> degraded", text)
         self.assertIn("degraded -> healthy", text)
+
+    def test_capture_bounds(self):
+        for node, delay in [([], 1), (R1, 1e308), (R1, float("nan")), (R1, float("inf"))]:
+            with self.subTest(node=node, delay=delay), self.assertRaises(ValueError):
+                core.Sample(node, 1, 1, delay)
