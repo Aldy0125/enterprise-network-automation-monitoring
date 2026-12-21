@@ -132,3 +132,9 @@ class TelemetryTests(unittest.TestCase):
         a, b, _, d = simulate.episode(simulate.stream("lab-east", 4), "lab-east", 1, 4)
         events = analysis.excursions([a, b, d])
         self.assertEqual([(e["start"], e["end"]) for e in events], [(1, 2), (4, 4)])
+
+    def test_summary(self):
+        result = analysis.report(simulate.fleet(self.data, 3))
+        self.assertEqual(len(result), 3)
+        self.assertEqual(result["lab-east"]["clock_errors"], [])
+        self.assertEqual(result["server-room"]["last"], "2026-01-01T00:20:00Z")

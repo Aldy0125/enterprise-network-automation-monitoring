@@ -107,3 +107,13 @@ def excursions(rows, limit=75):
         else:
             events.append({"start": index, "end": index, "peak": value})
     return events
+
+
+def report(items, expected=None):
+    items = list(items)
+    result = quality(items, expected)
+    for device, rows in groups(items).items():
+        result[device].update(channels=channels(rows), clock_errors=clock_errors(rows),
+                              excursions=excursions(rows), first=rows[0]["timestamp"],
+                              last=rows[-1]["timestamp"])
+    return result
