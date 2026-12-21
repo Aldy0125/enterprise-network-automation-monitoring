@@ -44,3 +44,19 @@ def delivery(items):
         highest[device] = max(highest[device], seq)
         seen[device].add(seq)
     return out
+
+
+def gaps(rows, expected=None):
+    missing = []
+    previous = 0
+    for row in rows:
+        current = row["sequence"]
+        if current > previous + 1:
+            missing.append([previous + 1, current - 1])
+        previous = current
+    if expected is not None:
+        if type(expected) is not int or not 1 <= expected <= 2**31 - 1 or expected < previous:
+            raise ValueError("invalid expected count")
+        if expected > previous:
+            missing.append([previous + 1, expected])
+    return missing

@@ -105,3 +105,8 @@ class TelemetryTests(unittest.TestCase):
     def test_late(self):
         a, b = simulate.stream("lab-east", 2)
         self.assertEqual(analysis.delivery([b, a, b])["lab-east"], {"late": 1, "duplicates": 1})
+
+    def test_gaps(self):
+        rows = list(simulate.stream("lab-east", 5))
+        self.assertEqual(analysis.gaps([rows[1], rows[4]], 6), [[1, 1], [3, 4], [6, 6]])
+        self.assertEqual(analysis.gaps([], 2**31 - 1), [[1, 2**31 - 1]])
