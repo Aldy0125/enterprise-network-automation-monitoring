@@ -42,3 +42,15 @@ def episode(items, device, start, length):
         if item["device"] == device and start <= item["sequence"] < start + length:
             item = {**item, "pm25": round(item["pm25"] + 95, 2), "co2": round(item["co2"] + 650, 2)}
         yield reading(item)
+
+
+def transport(items, device, drop=0, duplicate=0):
+    if any(type(v) is not int or v < 0 for v in (drop, duplicate)):
+        raise ValueError("expected nonnegative packet intervals")
+    for item in items:
+        match = item["device"] == device
+        if match and drop and item["sequence"] % drop == 0:
+            continue
+        yield item
+        if match and duplicate and item["sequence"] % duplicate == 0:
+            yield item.copy()

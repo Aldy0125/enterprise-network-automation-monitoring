@@ -83,3 +83,7 @@ class TelemetryTests(unittest.TestCase):
         out = list(simulate.episode(rows, "lab-east", 2, 1))
         self.assertEqual([i for i in range(9) if out[i] != rows[i]], [3])
         self.assertGreater(out[3]["pm25"], 100)
+
+    def test_transport(self):
+        out = simulate.transport(simulate.stream("lab-east", 6), "lab-east", 3, 2)
+        self.assertEqual([r["sequence"] for r in out], [1, 2, 2, 4, 4, 5])
