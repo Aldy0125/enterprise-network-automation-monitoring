@@ -20,3 +20,18 @@ Dalam contoh, router pertama menerima 27 dari 36 balasan. Sembilan paket hilang 
 - Variation mengukur rata-rata selisih mutlak RTT dua pengukuran berurutan yang memiliki waktu. Perhitungan melewati pasangan yang datanya terputus.
 
 Status down berarti tidak ada balasan. Degraded menunjukkan kehilangan sebagian paket atau rata-rata RTT mencapai ambang 50 ms. Jika paket lengkap tetapi data waktu kosong, statusnya unknown. Kondisi lainnya healthy. Ambang dapat diatur melalui --threshold.
+
+## Pengukuran pada lab aktif
+
+Periksa prasyarat dan konektivitas di [panduan runtime](../lab/runtime-verification.md) terlebih dahulu. Mode live hanya memanggil ping di dalam kedua container router. Tujuannya adalah loopback peer yang ditentukan dalam scripts/verify_frr_lab.py.
+
+    mkdir -p health-reports
+    python -m scripts.network_health --live --rounds 5 --count 3 --interval 2 --format json --output health-reports/run01.json
+    python -m scripts.network_health --input health-reports/run01.json --format html --output health-reports/run01.html
+    python -m scripts.network_health --input health-reports/run01.json --node router-core-01 --format csv
+
+Satu putaran memeriksa kedua arah secara berurutan. Jeda 1–60 detik dimulai setelah setiap putaran selesai, kecuali yang terakhir. Batasnya 60 putaran dan 10 paket per arah per putaran. Opsi --node menyaring keluaran setelah pengukuran. Nomor sampel mengikuti urutan dalam laporan terpilih.
+
+Kode keluar standar 0 menunjukkan laporan berhasil dibuat. Gunakan --fail-on latest untuk memeriksa status terakhir tiap arah atau --fail-on window untuk menilai seluruh sampel. Keduanya menghasilkan kode 1 bila syarat healthy tidak terpenuhi. Kode 2 menunjukkan kesalahan input, eksekusi atau penyimpanan. Periksa nama container dan ketersediaan ping bila perintah gagal.
+
+Berkas JSON maksimal 256 KiB. Saat dibaca ulang, ringkasan dihitung kembali dari sampel. Label asal data mengikuti isi berkas. Simpan hasil aktual di health-reports yang dikecualikan dari Git. Jangan memasukkan hasil demo sebagai bukti runtime.

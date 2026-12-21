@@ -70,6 +70,8 @@ Script memeriksa enam kondisi:
 
 Hasil yang diharapkan setelah lab benar-benar siap adalah `6/6 checks passed`. Jika ada kegagalan, simpan output dan lakukan troubleshooting sebelum mengubah konfigurasi. Unit test hanya menggunakan mock; hasil runtime harus berasal dari eksekusi pada lab aktif.
 
+Untuk memeriksa kehilangan paket selama beberapa putaran setelah verifikasi awal, ikuti [panduan Network Health Monitor](../monitoring/network-health.md).
+
 ## 5. Backup dan drift
 
 Setelah verifikasi runtime, ambil backup privat:
