@@ -12,3 +12,19 @@ def summary(stats):
         writer.writerow([device, *(row[k] for k in fields), len(row.get("clock_errors", [])),
                          len(row.get("excursions", []))])
     return stream.getvalue().rstrip()
+
+
+def metrics(stats):
+    lines = []
+    for name, key, help_text in [
+        ("loss_ratio", "loss_pct", "Fraction of expected messages missing."),
+        ("duplicates", "duplicates", "Repeated messages in the capture."),
+        ("late", "late", "Out-of-order arrivals in the capture."),
+        ("unique", "unique", "Distinct sequence numbers in the capture."),
+    ]:
+        metric = "campus_capture_" + name
+        lines.extend([f"# HELP {metric} {help_text}", f"# TYPE {metric} gauge"])
+        for device, row in sorted(stats.items()):
+            value = row[key] if key != "loss_pct" else row["missing"] / row["expected"]
+            lines.append(f'{metric}{{device="{device}"}} {value:.10g}')
+    return "\n".join(lines)

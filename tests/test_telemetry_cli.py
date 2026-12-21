@@ -94,3 +94,8 @@ class TelemetryCLI(unittest.TestCase):
         csv = self.call("inspect", str(self.path), "--format", "csv")[1]
         self.assertIn("lab-east,2,2,0,0.0", csv)
         self.assertEqual(len(csv.splitlines()), 4)
+
+    def test_metric(self):
+        self.path.write_text(self.call("generate", "--count", "2")[1])
+        text = self.call("inspect", str(self.path), "--expected", "4", "--format", "prometheus")[1]
+        self.assertIn('campus_capture_loss_ratio{device="lab-west"} 0.5', text)

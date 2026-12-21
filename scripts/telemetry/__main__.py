@@ -53,6 +53,8 @@ def run(args):
         errors = analysis.violations(stats, args.max_loss) if args.max_loss is not None else []
         for error in errors:
             print(error, file=sys.stderr)
+        if args.format == "prometheus":
+            return output.metrics(stats), int(bool(errors))
         if args.format == "csv":
             return output.summary(stats), int(bool(errors))
         return json.dumps(stats, indent=2), int(bool(errors))
@@ -81,7 +83,7 @@ def main(argv=None):
     replay.add_argument("--max-loss", type=float, help="return 1 for clock faults or excess percentage lost")
     for command in commands.choices.values():
         command.add_argument("--output", type=Path, help="create a private file without overwriting")
-    replay.add_argument("--format", choices=["json", "csv"], default="json")
+    replay.add_argument("--format", choices=["json", "csv", "prometheus"], default="json")
     args = parser.parse_args(argv)
     try:
         text, status = run(args)
