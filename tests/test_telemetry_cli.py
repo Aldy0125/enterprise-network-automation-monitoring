@@ -36,3 +36,8 @@ class TelemetryCLI(unittest.TestCase):
         self.assertEqual(len(out.splitlines()), 9)
         self.assertNotEqual(out, self.call(*args, "--seed", "9")[1])
         self.assertEqual(self.call("generate", "--count", "0")[0], 2)
+
+    def test_device(self):
+        out = self.call("generate", "--count", "3", "--device", "lab-east")[1]
+        self.assertEqual([json.loads(line)["device"] for line in out.splitlines()], ["lab-east"] * 3)
+        self.assertEqual(self.call("generate", "--device", "bad")[0], 2)
