@@ -83,3 +83,13 @@ def clock_errors(rows, period=600):
         if offset:
             errors.append({"sequence": b["sequence"], "offset_seconds": offset})
     return errors
+
+
+def channels(rows):
+    result = {}
+    for channel in CHANNELS:
+        values = [row[channel] for row in rows]
+        result[channel] = {"min": min(values), "max": max(values),
+                           "mean": round(statistics.mean(values), 3),
+                           "median": statistics.median(values)}
+    return result

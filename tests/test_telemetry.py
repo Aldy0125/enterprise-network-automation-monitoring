@@ -121,3 +121,9 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(analysis.clock_errors([a, b]), [])
         b["timestamp"] = a["timestamp"]
         self.assertEqual(analysis.clock_errors([a, b])[0]["offset_seconds"], -1200)
+
+    def test_channels_summary(self):
+        a, b = simulate.stream("lab-east", 2)
+        a["temperature"], b["temperature"] = 26, 32
+        rows = analysis.groups([a, b, b])["lab-east"]
+        self.assertEqual(analysis.channels(rows)["temperature"]["mean"], 29)
