@@ -84,4 +84,12 @@ def reading(item):
     if not isinstance(stamp, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamp):
         raise ValueError("expected UTC timestamp")
     datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
+    for name in CHANNELS:
+        value = item[name]
+        if type(value) not in (int, float) or not -1e9 <= value <= 1e9 or not math.isfinite(value):
+            raise ValueError(f"invalid {name}")
+    if not 0 <= item["humidity"] <= 100 or item["temperature"] < -273.15:
+        raise ValueError("invalid climate measurement")
+    if any(item[k] < 0 for k in ("pm25", "light", "co2")):
+        raise ValueError("negative concentration or light")
     return item

@@ -53,3 +53,8 @@ class TelemetryTests(unittest.TestCase):
         for bad in ("2026-02-30T12:00:00Z", "2026-01-01", None):
             with self.assertRaises(ValueError):
                 model.reading({**self.sample(), "timestamp": bad})
+
+    def test_channels(self):
+        for key, bad in [("humidity",101), ("pm25",-1), ("temperature",float("inf")), ("light",True)]:
+            with self.assertRaises(ValueError):
+                model.reading({**self.sample(), key: bad})
