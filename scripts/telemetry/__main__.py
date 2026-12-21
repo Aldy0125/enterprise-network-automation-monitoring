@@ -46,7 +46,10 @@ def run(args):
             stats = analysis.report(items, args.expected)
         if set(stats) - set(data["devices"]):
             raise ValueError("unregistered device in capture")
-        return json.dumps(stats, indent=2), 0
+        errors = analysis.violations(stats, args.max_loss) if args.max_loss is not None else []
+        for error in errors:
+            print(error, file=sys.stderr)
+        return json.dumps(stats, indent=2), int(bool(errors))
     return json.dumps(checks, indent=2), 0
 
 
@@ -69,6 +72,7 @@ def main(argv=None):
     replay.add_argument("capture", type=Path)
     replay.add_argument("--expected", type=int, help="samples per sensor including lost packets")
     replay.add_argument("--fleet", action="store_true", help="include silent inventory members")
+    replay.add_argument("--max-loss", type=float, help="return 1 for clock faults or excess percentage lost")
     args = parser.parse_args(argv)
     try:
         text, status = run(args)

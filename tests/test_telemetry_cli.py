@@ -68,3 +68,12 @@ class TelemetryCLI(unittest.TestCase):
         self.assertEqual(self.call(*args)[0], 2)
         stats = json.loads(self.call(*args, "--expected", "2")[1])
         self.assertEqual(stats["lab-west"]["missing"], 2)
+
+    def test_budget(self):
+        self.path.write_text(self.call("generate", "--count", "9")[1])
+        args = ("inspect", str(self.path), "--expected", "10", "--max-loss")
+        self.assertEqual(self.call(*args, "10")[0], 0)
+        status, out, err = self.call(*args, "9")
+        self.assertEqual(status, 1)
+        self.assertIn("budget", err)
+        self.assertEqual(len(json.loads(out)), 3)
