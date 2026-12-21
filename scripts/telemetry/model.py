@@ -69,3 +69,15 @@ def broker_acl(data):
         lines.extend([f"user {device}", f"topic write {topic(device)}", ""])
     lines.extend(["user collector", "topic read campus/+/readings"])
     return "\n".join(lines)
+
+
+def reading(item):
+    fields = {"version", "device", "sequence", "timestamp", *CHANNELS}
+    if not isinstance(item, dict) or set(item) != fields:
+        raise ValueError("unexpected reading schema")
+    if type(item["version"]) is not int or item["version"] != 1:
+        raise ValueError("unsupported reading version")
+    topic(item["device"])
+    if type(item["sequence"]) is not int or not 1 <= item["sequence"] <= 2**31 - 1:
+        raise ValueError("invalid sequence")
+    return item

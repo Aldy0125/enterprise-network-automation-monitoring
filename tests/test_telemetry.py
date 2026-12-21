@@ -38,3 +38,13 @@ class TelemetryTests(unittest.TestCase):
         self.assertIn("topic write campus/lab-east/readings", acl)
         self.assertNotIn("write campus/+", acl)
         self.assertEqual(acl.count("topic read"), 1)
+
+    def sample(self):
+        return dict(version=1, device="lab-east", sequence=1, timestamp="2026-01-01T00:00:00Z",
+                    temperature=29, humidity=70, pm25=25, co2=450, light=90, noise=45)
+
+    def test_envelope(self):
+        item = self.sample()
+        for key, bad in [("version", True), ("sequence", -1), ("device", "lab/+"), ("sequence", 2**31)]:
+            with self.assertRaises(ValueError):
+                model.reading({**item, key: bad})
