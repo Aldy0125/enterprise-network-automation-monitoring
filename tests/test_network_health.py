@@ -140,3 +140,15 @@ class HealthTests(unittest.TestCase):
         for text in ("", "ping: not found", first + second):
             with self.assertRaises(ValueError):
                 core.parse(R1, text)
+
+    def test_transport_failures(self):
+        import subprocess
+        from unittest.mock import Mock
+
+        for error in (FileNotFoundError(), subprocess.TimeoutExpired(["docker"], 12)):
+            with self.assertRaises(RuntimeError):
+                probe.measure(R1, run=Mock(side_effect=error))
+        for rc, output in [(1, "3 packets transmitted, 3 received"), (0, "1 packet transmitted, 1 received")]:
+            run = Mock(return_value=subprocess.CompletedProcess([], rc, output))
+            with self.assertRaises(ValueError):
+                probe.measure(R1, count=3, run=run)
