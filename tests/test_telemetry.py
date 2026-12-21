@@ -178,3 +178,11 @@ class TelemetryTests(unittest.TestCase):
         self.assertFalse(analysis.clock_errors(rows))
         with self.assertRaises(ValueError):
             list(simulate.stream("server-room", count=1009))
+
+    def test_fixture(self):
+        rows = simulate.episode(simulate.stream("lab-east", 8), "lab-east", 4, 2)
+        out = simulate.reorder(simulate.transport(rows, "lab-east", 7, 3), "lab-east")
+        fixture = model.DEFAULT.with_name("example.jsonl").read_text().splitlines()
+        self.assertEqual(list(out), list(analysis.capture(fixture)))
+        stats = analysis.report(analysis.capture(fixture), 8)["lab-east"]
+        self.assertEqual((stats["unique"], stats["missing"], stats["duplicates"]), (7, 1, 2))
