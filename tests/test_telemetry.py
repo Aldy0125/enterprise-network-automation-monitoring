@@ -138,3 +138,9 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(len(result), 3)
         self.assertEqual(result["lab-east"]["clock_errors"], [])
         self.assertEqual(result["server-room"]["last"], "2026-01-01T00:20:00Z")
+
+    def test_silent(self):
+        stats = analysis.reconcile(simulate.stream("lab-east", 2), self.data, 2)
+        self.assertEqual(stats["lab-west"]["loss_pct"], 100)
+        with self.assertRaisesRegex(ValueError, "unregistered"):
+            analysis.reconcile(simulate.stream("unknown", 2), self.data, 2)

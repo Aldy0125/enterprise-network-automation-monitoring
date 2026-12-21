@@ -117,3 +117,16 @@ def report(items, expected=None):
                               excursions=excursions(rows), first=rows[0]["timestamp"],
                               last=rows[-1]["timestamp"])
     return result
+
+
+def reconcile(items, inventory, expected):
+    items = list(items)
+    observed = report(items, expected) if items else {}
+    devices = set(inventory["devices"])
+    unknown = set(observed) - devices
+    if unknown:
+        raise ValueError(f"unregistered device: {sorted(unknown)[0]}")
+    for device in sorted(devices - set(observed)):
+        observed[device] = dict(unique=0, missing=expected, gaps=gaps([], expected),
+                                expected=expected, loss_pct=100, duplicates=0, late=0)
+    return observed
