@@ -32,6 +32,14 @@ jobs:
           python scripts/segmentation.py --trace 10.10.40.2 10.10.20.2 tcp 8883
           python scripts/validate_topology.py
           python scripts/validate_monitoring.py
+      - name: Exercise offline network health reports
+        run: |
+          set -euo pipefail
+          report_dir=$(mktemp -d)
+          python -m scripts.network_health --demo --format json --output "$report_dir/demo.json"
+          python -m scripts.network_health --input "$report_dir/demo.json" --format html --output "$report_dir/demo.html"
+          grep -q "Synthetic data" "$report_dir/demo.html"
+          python -m scripts.network_health --demo --fail-on latest
       - name: Validate Compose model without starting containers
         working-directory: netauto/monitoring
         env:
