@@ -161,3 +161,12 @@ class TelemetryTests(unittest.TestCase):
         rows = [{**self.sample(), "device": f"sensor-{n}"} for n in range(33)]
         with self.assertRaisesRegex(ValueError, "device count"):
             analysis.report(rows)
+
+    def test_recovery(self):
+        for count in (5, 30, 144):
+            source = simulate.stream("lab-west", count)
+            delivered = simulate.transport(source, "lab-west", drop=5, duplicate=3)
+            out = analysis.report(simulate.reorder(delivered, "lab-west"), count)["lab-west"]
+            self.assertEqual(out["loss_pct"], round(100 * (count // 5) / count, 4))
+            self.assertEqual(out["duplicates"], count // 3 - count // 15)
+            self.assertEqual(out["clock_errors"], [])
