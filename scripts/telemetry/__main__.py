@@ -38,7 +38,12 @@ def run(args):
     if args.action == "inspect":
         with args.capture.open(encoding="utf-8") as source:
             items = list(analysis.capture(source))
-        stats = analysis.report(items, args.expected)
+        if args.fleet:
+            if args.expected is None:
+                raise ValueError("fleet inspection requires --expected")
+            stats = analysis.reconcile(items, data, args.expected)
+        else:
+            stats = analysis.report(items, args.expected)
         if set(stats) - set(data["devices"]):
             raise ValueError("unregistered device in capture")
         return json.dumps(stats, indent=2), 0
@@ -63,6 +68,7 @@ def main(argv=None):
     replay = commands.add_parser("inspect", help="analyze a JSON Lines file")
     replay.add_argument("capture", type=Path)
     replay.add_argument("--expected", type=int, help="samples per sensor including lost packets")
+    replay.add_argument("--fleet", action="store_true", help="include silent inventory members")
     args = parser.parse_args(argv)
     try:
         text, status = run(args)
