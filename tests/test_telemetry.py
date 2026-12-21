@@ -127,3 +127,8 @@ class TelemetryTests(unittest.TestCase):
         a["temperature"], b["temperature"] = 26, 32
         rows = analysis.groups([a, b, b])["lab-east"]
         self.assertEqual(analysis.channels(rows)["temperature"]["mean"], 29)
+
+    def test_excursions(self):
+        a, b, _, d = simulate.episode(simulate.stream("lab-east", 4), "lab-east", 1, 4)
+        events = analysis.excursions([a, b, d])
+        self.assertEqual([(e["start"], e["end"]) for e in events], [(1, 2), (4, 4)])

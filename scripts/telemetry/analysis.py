@@ -93,3 +93,17 @@ def channels(rows):
                            "mean": round(statistics.mean(values), 3),
                            "median": statistics.median(values)}
     return result
+
+
+def excursions(rows, limit=75):
+    events = []
+    for row in rows:
+        index, value = row["sequence"], row["pm25"]
+        if value <= limit:
+            continue
+        if events and events[-1]["end"] + 1 == index:
+            events[-1]["end"] = index
+            events[-1]["peak"] = max(events[-1]["peak"], value)
+        else:
+            events.append({"start": index, "end": index, "peak": value})
+    return events
