@@ -55,6 +55,10 @@ header .eyebrow { color: #77e3c5 }
 .links { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 365px),1fr)); gap: 18px }
 .strip { display: flex; gap: 1px; margin: 8px 0 }
 .strip span { flex: 1; height: 10px; background: currentColor }
+.scroll { overflow-x: auto }
+table { width: 100%; text-align: left; border-collapse: collapse; font-variant-numeric: tabular-nums }
+th, td { padding: 10px; white-space: nowrap; border-bottom: 1px solid #dee7ee }
+summary { cursor: pointer; font-weight: bold }
 svg { display: block; width: 100% }
 article, section { margin-top: 20px; background: white; border: 1px solid #d6e0e9; border-radius: 16px; padding: 22px }
 small, dt { font-size: .85rem; font-weight: 400; color: #526679 }
@@ -69,6 +73,19 @@ def events(data):
     items = "".join(f"<li>#{e['sample']} · {escape(e['node'])} · {e['before']} → {e['after']}</li>"
                     for e in data["events"])
     return "<section><h2>State changes</h2><ul>" + (items or "<li>No state changes</li>") + "</ul></section>"
+
+
+def table(samples, threshold):
+    rows = "".join(
+        f"<tr><td>{i}</td><td>{escape(s.node)}</td><td>{s.received}/{s.sent}</td>"
+        f"<td>{number(s.loss)}</td><td>{number(s.avg_ms)}</td><td>{state(s, threshold)}</td></tr>"
+        for i, s in enumerate(samples, 1)
+    )
+    return """<section><details><summary>All samples</summary><div class="scroll">
+<table><caption>Readings in collection order</caption><thead><tr>
+<th scope="col">#</th><th scope="col">Router</th><th scope="col">Replies</th>
+<th scope="col">Loss (%)</th><th scope="col">RTT (ms)</th><th scope="col">State</th>
+</tr></thead><tbody>""" + rows + "</tbody></table></div></details></section>"
 
 
 def html(data):
@@ -87,4 +104,5 @@ def html(data):
 <p>Probe order, oldest first · <b class="healthy">Healthy</b> /
 <b class="degraded">Degraded</b> / <b class="down">Down</b> / Unknown</p>
 {events(data)}
+{table(samples, data['threshold_ms'])}
 </main></body></html>"""

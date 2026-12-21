@@ -26,3 +26,7 @@ class DashboardTests(unittest.TestCase):
     def test_events(self):
         self.assertIn("down → degraded", self.html)
         self.assertIn("degraded → healthy", self.html)
+
+    def test_table(self):
+        self.assertEqual(self.html.count("<tr><td>"), 24)
+        self.assertIn("<td>0/3</td><td>100.00</td><td>n/a</td>", self.html)
