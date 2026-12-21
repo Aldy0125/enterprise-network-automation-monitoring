@@ -170,3 +170,11 @@ class TelemetryTests(unittest.TestCase):
             self.assertEqual(out["loss_pct"], round(100 * (count // 5) / count, 4))
             self.assertEqual(out["duplicates"], count // 3 - count // 15)
             self.assertEqual(out["clock_errors"], [])
+
+    def test_week(self):
+        rows = list(simulate.stream("server-room", count=1008))
+        self.assertEqual(rows[144]["timestamp"], "2026-01-02T00:00:00Z")
+        self.assertEqual(rows[-1]["timestamp"], "2026-01-07T23:50:00Z")
+        self.assertFalse(analysis.clock_errors(rows))
+        with self.assertRaises(ValueError):
+            list(simulate.stream("server-room", count=1009))
