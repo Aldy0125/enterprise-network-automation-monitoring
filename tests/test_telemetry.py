@@ -48,3 +48,8 @@ class TelemetryTests(unittest.TestCase):
         for key, bad in [("version", True), ("sequence", -1), ("device", "lab/+"), ("sequence", 2**31)]:
             with self.assertRaises(ValueError):
                 model.reading({**item, key: bad})
+
+    def test_timestamps(self):
+        for bad in ("2026-02-30T12:00:00Z", "2026-01-01", None):
+            with self.assertRaises(ValueError):
+                model.reading({**self.sample(), "timestamp": bad})

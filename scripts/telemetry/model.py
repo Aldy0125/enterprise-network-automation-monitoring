@@ -80,4 +80,8 @@ def reading(item):
     topic(item["device"])
     if type(item["sequence"]) is not int or not 1 <= item["sequence"] <= 2**31 - 1:
         raise ValueError("invalid sequence")
+    stamp = item["timestamp"]
+    if not isinstance(stamp, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamp):
+        raise ValueError("expected UTC timestamp")
+    datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
     return item
