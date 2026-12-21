@@ -22,3 +22,7 @@ class DashboardTests(unittest.TestCase):
     def test_strip(self):
         self.assertEqual(self.html.count('class="down" title='), 2)
         self.assertIn("Longest outage 2 probes", self.html)
+
+    def test_events(self):
+        self.assertIn("down → degraded", self.html)
+        self.assertIn("degraded → healthy", self.html)

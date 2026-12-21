@@ -65,6 +65,12 @@ dd { font-weight: 650; font-size: 1.2rem }
 """
 
 
+def events(data):
+    items = "".join(f"<li>#{e['sample']} · {escape(e['node'])} · {e['before']} → {e['after']}</li>"
+                    for e in data["events"])
+    return "<section><h2>State changes</h2><ul>" + (items or "<li>No state changes</li>") + "</ul></section>"
+
+
 def html(data):
     samples = [Sample(**s) for s in data["samples"]]
     scale = max(1, max(s.avg_ms or 0 for s in samples))
@@ -80,4 +86,5 @@ def html(data):
 </header><div class="links">{cards}</div>
 <p>Probe order, oldest first · <b class="healthy">Healthy</b> /
 <b class="degraded">Degraded</b> / <b class="down">Down</b> / Unknown</p>
+{events(data)}
 </main></body></html>"""
