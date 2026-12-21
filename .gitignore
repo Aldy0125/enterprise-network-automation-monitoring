@@ -9,3 +9,6 @@ secrets/
 # Local network measurement exports
 /health-demo.html
 /health-reports/
+
+# Sensor captures and generated analysis
+/telemetry-reports/

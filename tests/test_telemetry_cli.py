@@ -77,3 +77,9 @@ class TelemetryCLI(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("budget", err)
         self.assertEqual(len(json.loads(out)), 3)
+
+    def test_private(self):
+        args = ("generate", "--count", "1", "--output", str(self.path))
+        self.assertEqual(self.call(*args)[0], 0)
+        self.assertEqual(self.call(*args)[0], 2)
+        self.assertEqual(len(self.path.read_text().splitlines()), 3)

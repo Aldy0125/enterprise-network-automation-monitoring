@@ -1,6 +1,7 @@
 """Simulate the IoT VLAN locally or inspect a JSON Lines capture."""
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -73,10 +74,19 @@ def main(argv=None):
     replay.add_argument("--expected", type=int, help="samples per sensor including lost packets")
     replay.add_argument("--fleet", action="store_true", help="include silent inventory members")
     replay.add_argument("--max-loss", type=float, help="return 1 for clock faults or excess percentage lost")
+    for command in commands.choices.values():
+        command.add_argument("--output", type=Path, help="create a private file without overwriting")
     args = parser.parse_args(argv)
     try:
         text, status = run(args)
-        print(text)
+        if args.output:
+            def private(path, flags):
+                return os.open(path, flags, 0o600)
+
+            with open(args.output, "x", encoding="utf-8", opener=private) as stream:
+                stream.write(text + "\n")
+        else:
+            print(text)
         return status
     except (ValueError, OSError, RecursionError) as error:
         print(f"Telemetry error: {error}", file=sys.stderr)
