@@ -37,8 +37,11 @@ def run(args):
                 raise ValueError("all samples dropped")
         return "\n".join(model.encode(row) for row in rows), 0
     if args.action == "inspect":
-        with args.capture.open(encoding="utf-8") as source:
-            items = list(analysis.capture(source))
+        if not args.capture.is_file() or args.capture.stat().st_size > 32 * 1024**2:
+            raise ValueError("expected a capture file up to 32 MiB")
+        with args.capture.open("rb") as source:
+            lines = iter(lambda: source.readline(4097), b"")
+            items = list(analysis.capture(line.decode("utf-8") for line in lines))
         if args.fleet:
             if args.expected is None:
                 raise ValueError("fleet inspection requires --expected")

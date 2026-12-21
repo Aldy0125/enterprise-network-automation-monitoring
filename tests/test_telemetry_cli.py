@@ -83,3 +83,8 @@ class TelemetryCLI(unittest.TestCase):
         self.assertEqual(self.call(*args)[0], 0)
         self.assertEqual(self.call(*args)[0], 2)
         self.assertEqual(len(self.path.read_text().splitlines()), 3)
+
+    def test_bounds(self):
+        for payload in (b"x" * 9000, b"\xff"):
+            self.path.write_bytes(payload)
+            self.assertEqual(self.call("inspect", str(self.path))[0], 2)
