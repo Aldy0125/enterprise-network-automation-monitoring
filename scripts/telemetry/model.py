@@ -53,3 +53,19 @@ def audit(data, plan):
                 raise ValueError(f"{device}: unexpected decision for TCP/{port}")
             checks.append({"device": device, **flow})
     return checks
+
+
+def topic(device):
+    if not isinstance(device, str) or not re.fullmatch(r"[a-z][a-z0-9-]{0,30}", device):
+        raise ValueError("invalid device")
+    return f"campus/{device}/readings"
+
+
+def broker_acl(data):
+    lines = []
+    for device in sorted(validate(data)["devices"]):
+        if device == "collector":
+            raise ValueError("reserved collector identity")
+        lines.extend([f"user {device}", f"topic write {topic(device)}", ""])
+    lines.extend(["user collector", "topic read campus/+/readings"])
+    return "\n".join(lines)

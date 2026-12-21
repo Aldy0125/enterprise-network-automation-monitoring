@@ -32,3 +32,9 @@ class TelemetryTests(unittest.TestCase):
         plan["grants"]["IOT"]["SERVERS"].remove("mqtt-tls")
         with self.assertRaisesRegex(ValueError, "8883"):
             model.audit(self.data, plan)
+
+    def test_topics(self):
+        acl = model.broker_acl(self.data)
+        self.assertIn("topic write campus/lab-east/readings", acl)
+        self.assertNotIn("write campus/+", acl)
+        self.assertEqual(acl.count("topic read"), 1)
