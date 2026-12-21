@@ -5,7 +5,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import analysis, model, simulate
+from . import analysis, model, output, simulate
 from scripts import segmentation
 
 
@@ -53,6 +53,8 @@ def run(args):
         errors = analysis.violations(stats, args.max_loss) if args.max_loss is not None else []
         for error in errors:
             print(error, file=sys.stderr)
+        if args.format == "csv":
+            return output.summary(stats), int(bool(errors))
         return json.dumps(stats, indent=2), int(bool(errors))
     return json.dumps(checks, indent=2), 0
 
@@ -79,6 +81,7 @@ def main(argv=None):
     replay.add_argument("--max-loss", type=float, help="return 1 for clock faults or excess percentage lost")
     for command in commands.choices.values():
         command.add_argument("--output", type=Path, help="create a private file without overwriting")
+    replay.add_argument("--format", choices=["json", "csv"], default="json")
     args = parser.parse_args(argv)
     try:
         text, status = run(args)

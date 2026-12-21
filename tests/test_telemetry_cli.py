@@ -88,3 +88,9 @@ class TelemetryCLI(unittest.TestCase):
         for payload in (b"x" * 9000, b"\xff"):
             self.path.write_bytes(payload)
             self.assertEqual(self.call("inspect", str(self.path))[0], 2)
+
+    def test_summary_csv(self):
+        self.path.write_text(self.call("generate", "--count", "2")[1])
+        csv = self.call("inspect", str(self.path), "--format", "csv")[1]
+        self.assertIn("lab-east,2,2,0,0.0", csv)
+        self.assertEqual(len(csv.splitlines()), 4)
