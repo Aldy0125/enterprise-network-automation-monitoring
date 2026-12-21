@@ -47,3 +47,9 @@ class TelemetryCLI(unittest.TestCase):
         out = self.call(*args, "2")[1]
         self.assertEqual(sum(json.loads(r)["pm25"] > 75 for r in out.splitlines()), 2)
         self.assertEqual(self.call(*args, "4")[0], 2)
+
+    def test_faults(self):
+        args = ("generate", "--device", "lab-east", "--count", "4")
+        out = self.call(*args, "--drop", "3", "--duplicate", "2", "--reorder")[1]
+        self.assertEqual([json.loads(r)["sequence"] for r in out.splitlines()], [2, 1, 4, 2, 4])
+        self.assertEqual(self.call(*args, "--drop", "1")[0], 2)

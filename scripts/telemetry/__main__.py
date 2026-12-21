@@ -25,6 +25,15 @@ def run(args):
             if not args.device or sum(args.episode) - 1 > args.count:
                 raise ValueError("specify a device and an episode inside the simulated window")
             rows = simulate.episode(rows, args.device, *args.episode)
+        if args.drop or args.duplicate or args.reorder:
+            if not args.device:
+                raise ValueError("select a device to simulate delivery faults")
+            rows = simulate.transport(rows, args.device, args.drop, args.duplicate)
+            if args.reorder:
+                rows = simulate.reorder(rows, args.device)
+            rows = list(rows)
+            if not rows:
+                raise ValueError("all samples dropped")
         return "\n".join(model.encode(row) for row in rows), 0
     return json.dumps(checks, indent=2), 0
 
@@ -41,6 +50,9 @@ def main(argv=None):
     gen.add_argument("--seed", type=int, default=42)
     gen.add_argument("--device", help="generate a single registered sensor")
     gen.add_argument("--episode", type=int, nargs=2, metavar=("FIRST", "LENGTH"))
+    gen.add_argument("--drop", type=int, default=0, help="drop every Nth sample")
+    gen.add_argument("--duplicate", type=int, default=0, help="repeat every Nth delivered sequence")
+    gen.add_argument("--reorder", action="store_true", help="swap adjacent deliveries")
     args = parser.parse_args(argv)
     try:
         text, status = run(args)
