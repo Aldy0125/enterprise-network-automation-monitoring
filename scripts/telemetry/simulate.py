@@ -1,0 +1,28 @@
+"""Deterministic ten-minute sensor streams. No sockets or broker required."""
+from datetime import datetime, timedelta, timezone
+from math import cos, pi, sin
+from random import Random
+
+from .model import reading, validate
+
+
+def stream(device, count=144, seed=42):
+    if type(count) is not int or not 1 <= count <= 1008:
+        raise ValueError("expected 1 to 1008 readings per sensor")
+    if type(seed) is not int:
+        raise ValueError("expected integer seed")
+    rng = Random(f"{device}:{seed}")
+    start = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    for index in range(count):
+        stamp = start + timedelta(minutes=10 * index)
+        phase = 2 * pi * (index % 144) / 144
+        daylight = max(0, -cos(phase))
+        row = dict(version=1, device=device, sequence=index + 1,
+                   timestamp=stamp.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                   temperature=round(26 + 5 * daylight + rng.uniform(-1, 1), 2),
+                   humidity=round(75 - 12 * daylight + rng.uniform(-2, 2), 2),
+                   pm25=round(23 + rng.uniform(-5, 5), 2),
+                   co2=round(430 + daylight * 200 + rng.uniform(-10, 10), 2),
+                   light=round(15 + daylight * 750, 2),
+                   noise=round(40 + daylight * 19 + rng.uniform(-3, 3), 2))
+        yield reading(row)

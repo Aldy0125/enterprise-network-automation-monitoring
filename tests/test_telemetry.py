@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from scripts.telemetry import model
+from scripts.telemetry import model, simulate
 
 
 class TelemetryTests(unittest.TestCase):
@@ -64,3 +64,10 @@ class TelemetryTests(unittest.TestCase):
         self.assertEqual(model.decode(text), self.sample())
         with self.assertRaises(ValueError):
             model.decode('{"sequence":2,' + text[1:])
+
+    def test_cycle(self):
+        rows = list(simulate.stream("lab-east"))
+        self.assertEqual(len(rows), 144)
+        self.assertGreater(rows[72]["light"], rows[0]["light"])
+        self.assertEqual(rows, list(simulate.stream("lab-east")))
+        self.assertNotEqual(rows[0]["pm25"], next(simulate.stream("lab-west"))["pm25"])
