@@ -156,3 +156,8 @@ class TelemetryTests(unittest.TestCase):
             model.validate(self.data)
         with self.assertRaises(ValueError):
             model.reading({**self.sample(), "device": "collector"})
+
+    def test_cardinality(self):
+        rows = [{**self.sample(), "device": f"sensor-{n}"} for n in range(33)]
+        with self.assertRaisesRegex(ValueError, "device count"):
+            analysis.report(rows)

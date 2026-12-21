@@ -20,6 +20,8 @@ def groups(items):
     result = defaultdict(dict)
     for item in items:
         reading(item)
+        if item["device"] not in result and len(result) >= 32:
+            raise ValueError("device count exceeds inventory limit")
         rows = result[item["device"]]
         seq = item["sequence"]
         if seq in rows and rows[seq] != item:
