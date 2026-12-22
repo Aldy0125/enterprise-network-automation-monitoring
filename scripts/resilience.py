@@ -172,3 +172,16 @@ def impact(before, after, metric="cost"):
                         "before": list(a[1]) if a else [], "after": list(b[1]) if b else [],
                         "delta": b[0] - a[0] if a and b else None})
     return changes
+
+
+def failures(network, metric="cost"):
+    result = []
+    for a in network:
+        for b in network[a]:
+            if a >= b:
+                continue
+            changes = impact(network, remove(network, [(a, b)]), metric)
+            result.append({"link": [a, b], "lost": sum(c["kind"] == "lost" for c in changes),
+                           "rerouted": sum(c["kind"] == "rerouted" for c in changes),
+                           "max_delta": max((c["delta"] or 0 for c in changes), default=0)})
+    return sorted(result, key=lambda x: (-x["lost"], -x["max_delta"], x["link"]))
