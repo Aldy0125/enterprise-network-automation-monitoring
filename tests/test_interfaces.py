@@ -120,3 +120,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_alerts(self):
         self.assertEqual(m.alerts(m.report(m.load())), ['router-core-01/eth1: sustained utilization', 'router-core-02/eth1: low coverage'])
+
+    def test_text_report(self):
+        self.assertEqual(m.text_report(m.report(m.load())).splitlines()[-1], 'router-core-02/eth1 | 8.00% | 4.00% | 80.00% | 4/5')

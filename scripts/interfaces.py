@@ -184,3 +184,15 @@ def alerts(results, duration=30, coverage=95):
         if any(s["seconds"] >= duration for s in entry["saturation"]):
             issues.append(f"{key}: sustained utilization")
     return issues
+
+
+def text_report(results):
+    def fmt(value):
+        return "n/a" if value is None else f"{value:.2f}%"
+
+    lines = ["Port | Mean RX | Mean TX | Coverage | Valid intervals"]
+    for entry in results:
+        s = entry["summary"]
+        lines.append(f"{entry['node']}/{entry['interface']} | {fmt(s['mean_rx_pct'])} | "
+                     f"{fmt(s['mean_tx_pct'])} | {fmt(s['coverage_pct'])} | {s['valid']}/{s['intervals']}")
+    return "\n".join(lines)
