@@ -132,4 +132,8 @@ def summary(items):
               "measured_seconds": duration, "coverage_pct": 100 * duration / total if total else None}
     for key in ("rx_bps", "tx_bps", "rx_pct", "tx_pct", "rx_pps", "tx_pps"):
         result["mean_" + key] = sum(r[key] * r["seconds"] for r in valid) / duration if duration else None
+    for key in ("rx_pct", "tx_pct"):
+        peak = max(valid, key=lambda row: row[key], default=None)
+        result["peak_" + key] = peak[key] if peak else None
+        result["peak_" + key + "_end"] = peak["end"] if peak else None
     return result
