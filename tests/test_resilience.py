@@ -172,3 +172,19 @@ class RoutingTests(unittest.TestCase):
 
     def test_route_cli(self):
         self.assertEqual(json.loads(self.cli("route","--pair","10.10.4.10","R5"))["primary"]["distance"], 4)
+
+    def test_exhaustive(self):
+        def costs(g, node, target, seen):
+            if node == target:
+                yield 0
+                return
+            for peer, weight in g[node].items():
+                if peer not in seen:
+                    for distance in costs(g, peer, target, seen | {peer}):
+                        yield weight + distance
+
+        base = r.graph(self.data)
+        for row in r.failures(base):
+            g = r.remove(base, [row["link"]])
+            for (a, b), best in r.pairs(g).items():
+                self.assertEqual(best[0], min(costs(g, a, b, {a})))
