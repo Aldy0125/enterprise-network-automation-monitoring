@@ -160,3 +160,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_rip_cli(self):
         self.assertEqual(json.loads(self.cli("rip","--cut","R1","R2"))["rounds"], 4)
+
+    def test_compare_cli(self):
+        self.assertEqual(json.loads(self.cli("compare"))[-1]["pair"], ["R4","R5"])
