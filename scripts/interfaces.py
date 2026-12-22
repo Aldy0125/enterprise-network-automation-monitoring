@@ -273,3 +273,20 @@ def linux(document, node, stamp, epoch, speeds):
     if len(result) != len(speeds) or {row["interface"] for row in result} != set(speeds):
         raise ValueError("expected one record for every requested interface")
     return result
+
+
+def convert(snapshots):
+    output = io.StringIO()
+    writer = csv.DictWriter(output, fieldnames=FIELDS, lineterminator="\n")
+    writer.writeheader()
+    if not isinstance(snapshots, list) or not snapshots:
+        raise ValueError("expected nonempty snapshot list")
+    for snap in snapshots:
+        try:
+            if not isinstance(snap["speeds"], dict) or not snap["speeds"]:
+                raise ValueError("expected port speeds")
+            rows = linux(snap["links"], snap["node"], snap["timestamp"], snap["epoch"], snap["speeds"])
+        except (KeyError, TypeError) as exc:
+            raise ValueError("invalid snapshot metadata") from exc
+        writer.writerows(rows)
+    return output.getvalue().rstrip()

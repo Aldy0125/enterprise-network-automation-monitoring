@@ -142,3 +142,6 @@ class InterfaceTests(unittest.TestCase):
         bad = dict(bytes=0, packets=0, errors=-1, dropped=0)
         with self.assertRaises(ValueError):
             m.linux([{"ifname":"eth1","stats64":{"rx":bad,"tx":bad}}], "r1", self.a["timestamp"], "1", {"eth1":100})
+
+    def test_convert(self):
+        self.assertEqual(m.convert([dict(node="r1",timestamp=self.a["timestamp"],epoch="a",speeds={"eth1":100},links=[{"ifname":"eth1","stats64":dict.fromkeys(("rx","tx"),dict(bytes=4,packets=1,errors=0,dropped=1))}])]).splitlines()[1].split(",")[-1], '2')
