@@ -66,3 +66,12 @@ def series(rows):
             raise ValueError(f"duplicate timestamp for {identity}")
         result[identity] = batch
     return result
+
+
+def elapsed(a, b):
+    if (a["node"], a["interface"]) != (b["node"], b["interface"]):
+        raise ValueError("mixed interfaces")
+    seconds = (datetime.fromisoformat(b["timestamp"][:-1]) - datetime.fromisoformat(a["timestamp"][:-1])).total_seconds()
+    if seconds <= 0:
+        raise ValueError("non-increasing timestamps")
+    return int(seconds)

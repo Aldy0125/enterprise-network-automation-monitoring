@@ -53,3 +53,6 @@ class InterfaceTests(unittest.TestCase):
     def test_repeated(self):
         with self.assertRaisesRegex(ValueError, "duplicate"):
             m.series([self.a, self.a])
+
+    def test_elapsed(self):
+        self.assertEqual(m.elapsed(self.a, self.b), 10)
