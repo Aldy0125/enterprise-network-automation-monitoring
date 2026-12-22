@@ -199,3 +199,9 @@ class InterfaceTests(unittest.TestCase):
         self.assertEqual(s["mean_rx_bps"], 0)
         self.assertEqual(s["coverage_pct"], 100)
         self.assertIsNone(m.summary([])["coverage_pct"])
+
+    def test_renumber(self):
+        for field, value in (("epoch","reset"), ("bits",32), ("speed_mbps",100)):
+            report = m.interval(self.a, {**self.b,field:value})
+            self.assertNotIn("rx_bps", report)
+            self.assertIsNotNone(report["reason"])
