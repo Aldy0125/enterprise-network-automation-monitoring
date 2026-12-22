@@ -188,3 +188,10 @@ class RoutingTests(unittest.TestCase):
             g = r.remove(base, [row["link"]])
             for (a, b), best in r.pairs(g).items():
                 self.assertEqual(best[0], min(costs(g, a, b, {a})))
+
+    def test_permutations(self):
+        original = r.graph(self.data)
+        self.data["links"].reverse()
+        self.data["routers"] = dict(reversed(list(self.data["routers"].items())))
+        self.assertEqual(r.pairs(original), r.pairs(r.graph(self.data)))
+        self.assertEqual(r.dot(original), r.dot(r.graph(self.data)))
