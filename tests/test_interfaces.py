@@ -180,3 +180,10 @@ class InterfaceTests(unittest.TestCase):
             path = Path(folder) / "snapshot.json"
             path.write_text("[]")
             self.assertEqual(self.run_cli(str(path), "--convert")[0], 2)
+
+    def test_wrapped_rate(self):
+        a = {**self.a, "bits":32, "rx_bytes": 2**32 - 100}
+        b = {**self.b, "bits":32, "rx_bytes": 100}
+        row = m.interval(a, b)
+        self.assertEqual(row["rx_bps"], 160)
+        self.assertEqual(row["wraps"], ["rx_bytes"])
