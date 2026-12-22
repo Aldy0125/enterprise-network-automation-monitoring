@@ -114,3 +114,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_saturation(self):
         self.assertEqual(m.saturation(m.intervals(m.load())[:5])[0]["seconds"], 50)
+
+    def test_report(self):
+        self.assertEqual(m.report([self.a])[0]["summary"]["mean_tx_bps"], None)

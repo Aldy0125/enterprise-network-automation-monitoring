@@ -159,3 +159,12 @@ def saturation(items, threshold=80):
         else:
             spans.append({k: row[k] for k in ("start", "end", "seconds")})
     return spans
+
+
+def report(rows, threshold=80):
+    results = []
+    for (node, port), samples in series(rows).items():
+        history = intervals(samples)
+        results.append({"node": node, "interface": port, "summary": summary(history),
+                        "saturation": saturation(history, threshold), "intervals": history})
+    return results
