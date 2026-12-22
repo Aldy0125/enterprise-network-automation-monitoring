@@ -152,3 +152,8 @@ class RoutingTests(unittest.TestCase):
 
     def test_weight_cli(self):
         self.assertEqual(json.loads(self.cli("--weight","R4","R5","1"))["diameter"], 2)
+
+    def test_withdrawals(self):
+        with redirect_stdout(StringIO()):
+            self.assertEqual(r.main(["changes","--down","R4"]), 1)
+            self.assertEqual(r.main(["changes","--cut","R4","R5"]), 0)
