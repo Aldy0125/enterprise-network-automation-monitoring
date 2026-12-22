@@ -99,6 +99,9 @@ def interval(a, b):
            "end": b["timestamp"], "seconds": seconds, "reason": reason}
     if reason:
         return row
+    capacity = a["speed_mbps"] * 1000000 * seconds // 8
+    if capacity >= 1 << a["bits"]:
+        return {**row, "reason": "ambiguous_wrap"}
     delta = difference(a, b)
     for direction in ("rx", "tx"):
         octets = delta[direction + "_bytes"]

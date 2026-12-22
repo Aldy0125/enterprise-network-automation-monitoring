@@ -77,3 +77,7 @@ class InterfaceTests(unittest.TestCase):
     def test_utilization(self):
         row = m.interval(self.a, self.b)
         self.assertEqual((row["rx_pct"], row["tx_pct"]), (80, 40))
+
+    def test_ambiguous(self):
+        a, b = [{**x, "bits":32, "speed_mbps":10000} for x in (self.a,self.b)]
+        self.assertEqual(m.interval(a,b)["reason"], "ambiguous_wrap")
