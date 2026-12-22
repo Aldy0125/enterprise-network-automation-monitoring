@@ -43,4 +43,8 @@ def validate(data):
             raise ValueError("invalid link endpoints")
         if type(cost) is not int or not 1 <= cost <= 65535:
             raise ValueError("invalid link cost")
+        key = tuple(sorted((a, b)))
+        if key in seen:
+            raise ValueError("duplicate undirected link")
+        seen.add(key)
     return data

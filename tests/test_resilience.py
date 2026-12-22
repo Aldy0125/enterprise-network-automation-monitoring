@@ -30,3 +30,8 @@ class RoutingTests(unittest.TestCase):
         self.data["links"][0][2] = True
         with self.assertRaises(ValueError):
             r.validate(self.data)
+
+    def test_reverse(self):
+        self.data["links"].append(["R2","R1",8])
+        with self.assertRaises(ValueError):
+            r.validate(self.data)
