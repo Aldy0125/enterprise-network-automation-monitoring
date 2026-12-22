@@ -163,3 +163,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_compare_cli(self):
         self.assertEqual(json.loads(self.cli("compare"))[-1]["pair"], ["R4","R5"])
+
+    def test_dot_cli(self):
+        self.assertNotIn("R5", self.cli("dot","--down","R5"))

@@ -320,7 +320,7 @@ def main(argv=None):
     parser.add_argument("--metric", choices=["cost", "hops"], default="cost")
     views = {"overview": overview, "links": failures, "routers": node_failures,
              "loads": load_counts, "double": double_failures, "uncovered": uncovered}
-    parser.add_argument("view", choices=list(views) + ["compare"] + ["rip"] + ["changes"], nargs="?", default="overview")
+    parser.add_argument("view", choices=list(views) + ["dot"] + ["compare"] + ["rip"] + ["changes"], nargs="?", default="overview")
     parser.add_argument("--cut", nargs=2, action="append", default=[], metavar=("A", "B"))
     parser.add_argument("--down", action="append", default=[], metavar="ROUTER")
     parser.add_argument("--weight", nargs=3, action="append", default=[], metavar=("A", "B", "COST"))
@@ -341,6 +341,9 @@ def main(argv=None):
             return 0
         if args.view == "compare":
             print(json.dumps(contrast(network), indent=2))
+            return 0
+        if args.view == "dot":
+            print(dot(network))
             return 0
         result = views[args.view](network, args.metric)
         print(json.dumps(result, indent=2))
