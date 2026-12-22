@@ -79,3 +79,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_overview(self):
         self.assertEqual(r.overview(r.graph(self.data), "hops")["diameter"], 2)
+
+    def test_impact(self):
+        self.assertEqual(sum(c["kind"]=="lost" for c in r.impact(r.graph(self.data),r.remove(r.graph(self.data),routers=["R4"]))), 4)

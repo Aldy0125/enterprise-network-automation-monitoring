@@ -158,3 +158,17 @@ def overview(network, metric="cost"):
             "disconnected": total - len(distances), "components": components(network),
             "diameter": max(distances, default=0) if len(distances) == total else None,
             "mean_reachable": round(sum(distances) / len(distances), 3) if distances else None}
+
+
+def impact(before, after, metric="cost"):
+    old, new = pairs(before, metric), pairs(after, metric)
+    changes = []
+    for key in sorted(old.keys() | new.keys()):
+        a, b = old.get(key), new.get(key)
+        if a == b:
+            continue
+        kind = "lost" if not b else "restored" if not a else "rerouted" if a[1] != b[1] else "cost"
+        changes.append({"pair": list(key), "kind": kind,
+                        "before": list(a[1]) if a else [], "after": list(b[1]) if b else [],
+                        "delta": b[0] - a[0] if a and b else None})
+    return changes
