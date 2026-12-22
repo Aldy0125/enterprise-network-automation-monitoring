@@ -67,3 +67,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_table(self):
         self.assertEqual(r.table(r.graph(self.data), "R4")[0], {'target': 'R1', 'distance': 3, 'next_hop': 'R3', 'state': 'active'})
+
+    def test_alternatives(self):
+        self.assertEqual(r.alternatives({"A":{"B":2,"C":1},"B":{"A":2,"C":1},"C":{"A":1,"B":1}}, "A","B"), ['B', 'C'])

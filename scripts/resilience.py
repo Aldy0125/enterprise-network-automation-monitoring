@@ -119,3 +119,13 @@ def table(network, source, metric="cost"):
                        "next_hop": nodes[1] if len(nodes) > 1 else None,
                        "state": "local" if source == target else "active" if nodes else "unreachable"})
     return result
+
+
+def alternatives(network, source, target, metric="cost"):
+    best = paths(network, target, metric)
+    if source not in network:
+        raise ValueError("unknown source")
+    if source not in best:
+        return []
+    return sorted(peer for peer, weight in network[source].items()
+                  if best[peer][0] + (weight if metric == "cost" else 1) == best[source][0])
