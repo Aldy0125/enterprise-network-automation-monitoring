@@ -323,12 +323,15 @@ def main(argv=None):
     parser.add_argument("view", choices=list(views), nargs="?", default="overview")
     parser.add_argument("--cut", nargs=2, action="append", default=[], metavar=("A", "B"))
     parser.add_argument("--down", action="append", default=[], metavar="ROUTER")
+    parser.add_argument("--weight", nargs=3, action="append", default=[], metavar=("A", "B", "COST"))
     args = parser.parse_args(argv)
     try:
         data = load(args.plan)
         network = graph(data)
         original = network
-        network = remove(original, args.cut, args.down)
+        for a, b, raw in args.weight:
+            network = reweight(network, a, b, int(raw))
+        network = remove(network, args.cut, args.down)
         result = views[args.view](network, args.metric)
         print(json.dumps(result, indent=2))
         return 0

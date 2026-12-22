@@ -149,3 +149,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_cut(self):
         self.assertEqual(json.loads(self.cli("--down","R2","--down","R4"))["disconnected"], 2)
+
+    def test_weight_cli(self):
+        self.assertEqual(json.loads(self.cli("--weight","R4","R5","1"))["diameter"], 2)
