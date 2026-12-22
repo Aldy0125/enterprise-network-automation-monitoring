@@ -167,3 +167,6 @@ class InterfaceTests(unittest.TestCase):
         with redirect_stderr(StringIO()):
             self.assertEqual(self.run_cli("--check")[0], 1)
             self.assertEqual(self.run_cli("--check","--threshold","90","--coverage","80")[0], 0)
+
+    def test_baseline(self):
+        self.assertEqual(json.loads(self.run_cli("--baseline",str(m.EXAMPLE))[1])[0]["mean_rx_bps_delta"], 0)

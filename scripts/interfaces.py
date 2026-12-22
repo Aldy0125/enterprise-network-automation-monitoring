@@ -304,8 +304,14 @@ def main(argv=None):
     parser.add_argument("--duration", type=int, default=30)
     parser.add_argument("--coverage", type=float, default=95)
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--baseline", type=Path, help="compare entire CSV files and emit JSON")
     args = parser.parse_args(argv)
     try:
+        if args.baseline:
+            if args.node or args.port or args.check or args.format not in ("text", "json"):
+                raise ValueError("comparison requires whole captures without checks")
+            print(json.dumps(compare(report(load(args.baseline)), report(load(args.capture))), indent=2))
+            return 0
         rows = load(args.capture)
         rows = [row for row in rows if (args.node is None or row["node"] == args.node)
                 and (args.port is None or row["interface"] == args.port)]
