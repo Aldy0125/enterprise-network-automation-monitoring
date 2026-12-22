@@ -157,3 +157,6 @@ class InterfaceTests(unittest.TestCase):
     def test_cli(self):
         self.assertEqual(self.run_cli()[0], 0)
         self.assertEqual(len(json.loads(self.run_cli("--format","json")[1])), 2)
+
+    def test_filter(self):
+        self.assertNotIn("router-core-02", self.run_cli("--node","router-core-01","--port","eth1")[1])

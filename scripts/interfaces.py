@@ -298,9 +298,15 @@ def main(argv=None):
     formats = {"text": text_report, "csv": export_csv, "prometheus": exposition,
                "json": lambda data: json.dumps(data, indent=2, allow_nan=False)}
     parser.add_argument("--format", choices=formats, default="text")
+    parser.add_argument("--node")
+    parser.add_argument("--port")
     args = parser.parse_args(argv)
     try:
         rows = load(args.capture)
+        rows = [row for row in rows if (args.node is None or row["node"] == args.node)
+                and (args.port is None or row["interface"] == args.port)]
+        if not rows:
+            raise ValueError("no matching port")
         results = report(rows)
         print(formats[args.format](results))
         return 0
