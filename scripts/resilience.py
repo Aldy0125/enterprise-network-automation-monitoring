@@ -196,3 +196,7 @@ def node_failures(network, metric="cost"):
                      "transit_loss": sum(node not in pair for pair in lost),
                      "rerouted": sum(c["kind"] == "rerouted" for c in changes)})
     return rows
+
+
+def bridges(network):
+    return [record["link"] for record in failures(network) if record["lost"]]
