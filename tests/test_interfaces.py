@@ -1,0 +1,17 @@
+import csv
+import unittest
+
+from scripts import interfaces as m
+
+
+class InterfaceTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = list(csv.DictReader(m.EXAMPLE.read_text().splitlines()))
+        self.raw = self.rows[0]
+        self.a, self.b = [m.parse(row) for row in self.rows[:2]]
+
+    def test_numeric_fields(self):
+        self.assertEqual(self.b["rx_bytes"], 10000000)
+        for bad in ("-1", "1.0", "1e6", "0" * 21):
+            with self.assertRaises(ValueError):
+                m.parse({**self.raw, "errors": bad})
