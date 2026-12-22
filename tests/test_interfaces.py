@@ -62,3 +62,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_renegotiate(self):
         self.assertEqual(m.discontinuity(self.a, {**self.b, "speed_mbps":100}), "reconfigured")
+
+    def test_difference(self):
+        self.assertEqual(m.difference({**self.a,"bits":32,"rx_bytes":2**32-9},{**self.b,"bits":32,"rx_bytes":1})["rx_bytes"], 10)

@@ -83,3 +83,10 @@ def discontinuity(a, b):
     if a["speed_mbps"] != b["speed_mbps"] or a["bits"] != b["bits"]:
         return "reconfigured"
     return None
+
+
+def difference(a, b):
+    if discontinuity(a, b):
+        raise ValueError("counter baseline changed")
+    modulus = 1 << a["bits"]
+    return {key: (b[key] - a[key]) % modulus for key in COUNTERS}
