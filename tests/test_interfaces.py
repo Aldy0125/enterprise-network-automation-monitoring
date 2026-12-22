@@ -105,3 +105,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_peak(self):
         self.assertEqual(m.summary(m.intervals(m.load())[:5])["peak_rx_pct_end"], '2026-01-01T00:00:10Z')
+
+    def test_errors(self):
+        self.assertEqual(m.summary(m.intervals(m.load())[:5])["errors"], 5)

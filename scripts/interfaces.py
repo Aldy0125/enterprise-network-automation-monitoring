@@ -136,4 +136,6 @@ def summary(items):
         peak = max(valid, key=lambda row: row[key], default=None)
         result["peak_" + key] = peak[key] if peak else None
         result["peak_" + key + "_end"] = peak["end"] if peak else None
+    for key in ("errors", "discards"):
+        result[key] = sum(row[key] for row in valid) if valid else None
     return result
