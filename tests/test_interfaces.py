@@ -205,3 +205,10 @@ class InterfaceTests(unittest.TestCase):
             report = m.interval(self.a, {**self.b,field:value})
             self.assertNotIn("rx_bps", report)
             self.assertIsNotNone(report["reason"])
+
+    def test_deltas(self):
+        before = m.report([self.a,self.b])
+        after = m.report([self.a,{**self.b,"rx_bytes":7500000}])
+        delta = m.compare(before, after)[0]
+        self.assertEqual(delta["mean_rx_bps_delta"], -2000000)
+        self.assertEqual(delta["mean_tx_bps_delta"], 0)
