@@ -243,3 +243,12 @@ def rip_rounds(network):
         history.append(new)
         current = new
     return history
+
+
+def convergence(network):
+    history = rip_rounds(network)
+    final = history[-1]
+    exceeded = [list(k) for k, path in pairs(network, "hops").items()
+                if path and final[k[0]][k[1]] == 16]
+    return {"rounds": len(history) - 1, "distances": final, "over_limit": exceeded,
+            "partitioned": overview(network)["disconnected"]}

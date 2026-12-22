@@ -111,3 +111,6 @@ class RoutingTests(unittest.TestCase):
             g[a][b] = g[b][a] = 1
         final = r.rip_rounds(g)[-1]
         self.assertEqual((final["R0"]["R15"], final["R0"]["R16"]), (15, 16))
+
+    def test_convergence(self):
+        self.assertEqual(r.convergence(r.remove(r.graph(self.data),routers=["R3","R5"]))["partitioned"], 2)
