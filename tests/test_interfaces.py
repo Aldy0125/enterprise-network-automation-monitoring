@@ -117,3 +117,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_report(self):
         self.assertEqual(m.report([self.a])[0]["summary"]["mean_tx_bps"], None)
+
+    def test_alerts(self):
+        self.assertEqual(m.alerts(m.report(m.load())), ['router-core-01/eth1: sustained utilization', 'router-core-02/eth1: low coverage'])

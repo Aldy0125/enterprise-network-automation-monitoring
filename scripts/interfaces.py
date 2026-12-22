@@ -168,3 +168,19 @@ def report(rows, threshold=80):
         results.append({"node": node, "interface": port, "summary": summary(history),
                         "saturation": saturation(history, threshold), "intervals": history})
     return results
+
+
+def alerts(results, duration=30, coverage=95):
+    if duration <= 0 or not 0 <= coverage <= 100:
+        raise ValueError("invalid duration or minimum coverage")
+    issues = []
+    for entry in results:
+        key = f"{entry['node']}/{entry['interface']}"
+        stats = entry["summary"]
+        if not stats["valid"]:
+            issues.append(f"{key}: no usable intervals")
+        elif stats["coverage_pct"] < coverage:
+            issues.append(f"{key}: low coverage")
+        if any(s["seconds"] >= duration for s in entry["saturation"]):
+            issues.append(f"{key}: sustained utilization")
+    return issues
