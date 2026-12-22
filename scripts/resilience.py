@@ -1,0 +1,33 @@
+"""Offline link-state and hop-count planning for undirected lab networks."""
+import heapq
+from ipaddress import IPv4Network, IPv4Address
+from itertools import combinations
+import json
+from pathlib import Path
+import re
+
+DEFAULT = Path(__file__).resolve().parents[1] / "netauto/lab/ring.json"
+
+
+def load(path=DEFAULT):
+    return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+def validate(data):
+    if not isinstance(data, dict) or set(data) != {"routers", "links"}:
+        raise ValueError("expected routers and links")
+    routers, links = data["routers"], data["links"]
+    if not isinstance(routers, dict) or not 2 <= len(routers) <= 32:
+        raise ValueError("expected 2–32 routers")
+    if not isinstance(links, list) or len(links) > 64:
+        raise ValueError("expected at most 64 links")
+    networks = []
+    for name, prefix in routers.items():
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{0,30}", name):
+            raise ValueError("invalid router name")
+    seen = set()
+    for link in links:
+        if not isinstance(link, list) or len(link) != 3:
+            raise ValueError("expected [source, destination, cost]")
+        a, b, cost = link
+    return data
