@@ -170,3 +170,13 @@ class InterfaceTests(unittest.TestCase):
 
     def test_baseline(self):
         self.assertEqual(json.loads(self.run_cli("--baseline",str(m.EXAMPLE))[1])[0]["mean_rx_bps_delta"], 0)
+
+    def test_convert_cli(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from contextlib import redirect_stderr
+
+        with TemporaryDirectory() as folder, redirect_stderr(StringIO()):
+            path = Path(folder) / "snapshot.json"
+            path.write_text("[]")
+            self.assertEqual(self.run_cli(str(path), "--convert")[0], 2)

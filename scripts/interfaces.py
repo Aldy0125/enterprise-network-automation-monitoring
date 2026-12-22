@@ -305,8 +305,16 @@ def main(argv=None):
     parser.add_argument("--coverage", type=float, default=95)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--baseline", type=Path, help="compare entire CSV files and emit JSON")
+    parser.add_argument("--convert", action="store_true", help="convert saved Linux JSON to CSV")
     args = parser.parse_args(argv)
     try:
+        if args.convert:
+            if args.baseline or args.check or args.node or args.port or args.format not in ("text", "csv"):
+                raise ValueError("conversion only supports unfiltered CSV output")
+            if not args.capture.is_file() or args.capture.stat().st_size > 8 * 1024**2:
+                raise ValueError("expected saved JSON up to 8 MiB")
+            print(convert(json.loads(args.capture.read_text(encoding="utf-8"))))
+            return 0
         if args.baseline:
             if args.node or args.port or args.check or args.format not in ("text", "json"):
                 raise ValueError("comparison requires whole captures without checks")
