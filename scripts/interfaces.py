@@ -138,4 +138,9 @@ def summary(items):
         result["peak_" + key + "_end"] = peak["end"] if peak else None
     for key in ("errors", "discards"):
         result[key] = sum(row[key] for row in valid) if valid else None
+    result["excluded"] = {}
+    for row in items:
+        reason = row["reason"]
+        if reason:
+            result["excluded"][reason] = result["excluded"].get(reason, 0) + 1
     return result

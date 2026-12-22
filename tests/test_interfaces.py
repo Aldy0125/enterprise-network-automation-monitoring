@@ -108,3 +108,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_errors(self):
         self.assertEqual(m.summary(m.intervals(m.load())[:5])["errors"], 5)
+
+    def test_reasons(self):
+        self.assertEqual(m.summary(m.intervals(m.load())[5:])["excluded"], {'reset': 1})
