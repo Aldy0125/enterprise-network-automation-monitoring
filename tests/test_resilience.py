@@ -100,3 +100,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_contrast(self):
         self.assertEqual(r.contrast(r.graph(self.data))[-1]["hop_path_cost"], 8)
+
+    def test_rip_rounds(self):
+        self.assertEqual([v["R4"]["R1"] for v in r.rip_rounds(r.graph(self.data))], [16, 16, 2])

@@ -226,3 +226,20 @@ def contrast(network):
         rows.append({"pair": list(key), "min_cost": choice[0], "cost_path": list(choice[1]),
                      "hop_path": list(path), "hop_path_cost": sum(network[a][b] for a, b in zip(path, path[1:]))})
     return rows
+
+
+def rip_rounds(network):
+    """Cold-start distance vector simplified to synchronous unit edges."""
+    current = {n: {d: 0 if d == n else 16 for d in network} for n in network}
+    history = [current]
+    for _ in range(15):
+        new = {node: row.copy() for node, row in current.items()}
+        for node, peers in network.items():
+            for peer in peers:
+                for dst, distance in current[peer].items():
+                    new[node][dst] = min(new[node][dst], 1 + distance)
+        if new == current:
+            break
+        history.append(new)
+        current = new
+    return history
