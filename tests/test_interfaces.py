@@ -46,3 +46,6 @@ class InterfaceTests(unittest.TestCase):
             invalid.write_text(m.EXAMPLE.read_text().splitlines()[0] + "\ninvalid\n")
             with self.assertRaisesRegex(ValueError, "line 2"):
                 m.load(invalid)
+
+    def test_series(self):
+        self.assertEqual(m.series(reversed(m.load()))[("router-core-01","eth1")][0], {'timestamp': '2026-01-01T00:00:00Z', 'node': 'router-core-01', 'interface': 'eth1', 'epoch': '0', 'bits': 64, 'speed_mbps': 10, 'rx_bytes': 0, 'tx_bytes': 0, 'rx_packets': 0, 'tx_packets': 0, 'errors': 0, 'discards': 0})

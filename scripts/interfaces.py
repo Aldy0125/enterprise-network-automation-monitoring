@@ -53,3 +53,14 @@ def load(path=EXAMPLE):
     if not rows:
         raise ValueError("empty capture")
     return rows
+
+
+def series(rows):
+    def key(row):
+        return row["node"], row["interface"]
+
+    result = {}
+    for identity, items in groupby(sorted(rows, key=lambda row: (*key(row), row["timestamp"])), key=key):
+        batch = list(items)
+        result[identity] = batch
+    return result
