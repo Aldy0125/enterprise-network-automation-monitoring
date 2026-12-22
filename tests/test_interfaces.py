@@ -192,3 +192,10 @@ class InterfaceTests(unittest.TestCase):
         rows = m.intervals(m.load())[:5]
         rows[2]["reason"] = "reset"
         self.assertEqual([e["seconds"] for e in m.saturation(rows)], [20, 20])
+
+    def test_idle(self):
+        idle = {**self.a, "timestamp": self.b["timestamp"]}
+        s = m.summary([m.interval(self.a, idle)])
+        self.assertEqual(s["mean_rx_bps"], 0)
+        self.assertEqual(s["coverage_pct"], 100)
+        self.assertIsNone(m.summary([])["coverage_pct"])
