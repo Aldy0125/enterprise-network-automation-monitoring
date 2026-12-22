@@ -30,3 +30,8 @@ class InterfaceTests(unittest.TestCase):
         row = {**self.raw, **{'speed_mbps': '0'}}
         with self.assertRaises(ValueError):
             m.parse(row)
+
+    def test_overflow(self):
+        row = {**self.raw, **{'bits': '32', 'tx_bytes': '4294967296'}}
+        with self.assertRaises(ValueError):
+            m.parse(row)

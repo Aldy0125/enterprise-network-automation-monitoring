@@ -31,4 +31,6 @@ def parse(row):
     datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
     if not 1 <= data["speed_mbps"] <= 1000000:
         raise ValueError("invalid speed in Mbps")
+    if data["bits"] not in (32, 64) or any(data[k] >= 1 << data["bits"] for k in COUNTERS):
+        raise ValueError("counter exceeds 32 or 64 bit range")
     return data
