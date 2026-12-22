@@ -126,3 +126,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_maintenance(self):
         self.assertEqual(len(r.maintenance(r.graph(self.data), [("R1","R2"),("R2","R3")])["lost"]), 4)
+
+    def test_double_failures(self):
+        self.assertEqual(r.double_failures(r.graph(self.data))[0]["lost"], 6)

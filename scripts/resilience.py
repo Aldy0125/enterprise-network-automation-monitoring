@@ -280,3 +280,15 @@ def maintenance(network, links, routers=(), metric="cost"):
     return {"status": overview(updated, metric), "changes": changes,
             "lost": [item["pair"] for item in changes if item["kind"] == "lost"],
             "remaining_bridges": bridges(updated)}
+
+
+def double_failures(network, metric="cost"):
+    edges = [(a, b) for a in network for b in network[a] if a < b]
+    if len(edges) > 24:
+        raise ValueError("pair analysis supports at most 24 links")
+    initial = overview(network, metric)["reachable"]
+    rows = []
+    for a, b in combinations(sorted(edges), 2):
+        summary = overview(remove(network, [a, b]), metric)
+        rows.append({"links": [list(a), list(b)], "lost": initial - summary["reachable"]})
+    return sorted(rows, key=lambda row: -row["lost"])
