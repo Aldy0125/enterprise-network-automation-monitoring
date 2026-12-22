@@ -245,3 +245,27 @@ def compare(baseline, candidate):
                 entry[field + "_delta"] = None if None in (a, b) else b - a
         changes.append(entry)
     return changes
+
+
+def linux(document, node, stamp, epoch, speeds):
+    """Convert an offline ip -j -s link snapshot using caller-supplied Mbps."""
+    if not isinstance(document, list):
+        raise ValueError("expected iproute2 list")
+    result = []
+    for entry in document:
+        try:
+            port = entry["ifname"]
+            if port not in speeds:
+                continue
+            counters = entry["stats64"]
+            rx, tx = counters["rx"], counters["tx"]
+            row = dict(timestamp=stamp, node=node, interface=port, epoch=epoch,
+                       speed_mbps=speeds[port], bits=64, rx_bytes=rx["bytes"], tx_bytes=tx["bytes"],
+                       rx_packets=rx["packets"], tx_packets=tx["packets"],
+                       errors=rx["errors"] + tx["errors"], discards=rx["dropped"] + tx["dropped"])
+        except (KeyError, TypeError) as error:
+            raise ValueError("invalid iproute2 counters") from error
+        result.append(parse({key: str(value) for key, value in row.items()}))
+    if len(result) != len(speeds) or {row["interface"] for row in result} != set(speeds):
+        raise ValueError("expected one record for every requested interface")
+    return result

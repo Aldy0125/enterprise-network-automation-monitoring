@@ -134,3 +134,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_compare(self):
         self.assertEqual(m.compare(m.report([self.a,self.b]), m.report(m.load()))[-1]["state"], 'added')
+
+    def test_linux(self):
+        self.assertEqual(m.linux([{"ifname":"eth1","stats64":dict.fromkeys(("rx","tx"),dict(bytes=10,packets=1,errors=2,dropped=1))}], "r1",self.a["timestamp"],"1",{"eth1":100})[0]["errors"], 4)
