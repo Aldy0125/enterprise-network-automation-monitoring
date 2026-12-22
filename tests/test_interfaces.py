@@ -56,3 +56,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_elapsed(self):
         self.assertEqual(m.elapsed(self.a, self.b), 10)
+
+    def test_discontinuity(self):
+        self.assertEqual(m.discontinuity(self.a, {**self.b,"epoch":"boot2"}), 'reset')

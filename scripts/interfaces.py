@@ -75,3 +75,9 @@ def elapsed(a, b):
     if seconds <= 0:
         raise ValueError("non-increasing timestamps")
     return int(seconds)
+
+
+def discontinuity(a, b):
+    if a["epoch"] != b["epoch"]:
+        return "reset"
+    return None
