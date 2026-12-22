@@ -292,3 +292,12 @@ def double_failures(network, metric="cost"):
         summary = overview(remove(network, [a, b]), metric)
         rows.append({"links": [list(a), list(b)], "lost": initial - summary["reachable"]})
     return sorted(rows, key=lambda row: -row["lost"])
+
+
+def markdown(data, network, source, metric="cost"):
+    lines = [f"### {source} ({metric})", "", "| LAN | Via | Distance | State |", "|---|---|---:|---|"]
+    for row in table(network, source, metric):
+        lan = data["routers"][row["target"]]
+        distance = row["distance"] if row["distance"] is not None else "-"
+        lines.append(f"| {lan} | {row['next_hop'] or '-'} | {distance} | {row['state']} |")
+    return "\n".join(lines)

@@ -129,3 +129,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_double_failures(self):
         self.assertEqual(r.double_failures(r.graph(self.data))[0]["lost"], 6)
+
+    def test_markdown(self):
+        self.assertEqual(r.markdown(self.data,r.graph(self.data),"R4").splitlines()[-1], '| 10.10.5.0/24 | R3 | 4 | active |')
