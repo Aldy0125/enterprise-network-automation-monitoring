@@ -122,3 +122,12 @@ def interval(a, b):
 
 def intervals(rows):
     return [interval(a, b) for items in series(rows).values() for a, b in zip(items, items[1:])]
+
+
+def summary(items):
+    valid = [row for row in items if not row["reason"]]
+    total = sum(row["seconds"] for row in items)
+    duration = sum(row["seconds"] for row in valid)
+    result = {"intervals": len(items), "valid": len(valid), "seconds": total,
+              "measured_seconds": duration, "coverage_pct": 100 * duration / total if total else None}
+    return result

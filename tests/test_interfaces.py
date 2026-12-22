@@ -96,3 +96,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_intervals(self):
         self.assertEqual(len(m.intervals(m.load())), 10)
+
+    def test_summary(self):
+        self.assertEqual(m.summary(m.intervals(m.load())[5:])["coverage_pct"], 80)
