@@ -41,4 +41,6 @@ def validate(data):
         a, b, cost = link
         if not all(isinstance(n, str) and n in routers for n in (a, b)) or a == b:
             raise ValueError("invalid link endpoints")
+        if type(cost) is not int or not 1 <= cost <= 65535:
+            raise ValueError("invalid link cost")
     return data

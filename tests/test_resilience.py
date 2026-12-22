@@ -25,3 +25,8 @@ class RoutingTests(unittest.TestCase):
         self.data["links"].append(["R1", "R6", 2])
         with self.assertRaises(ValueError):
             r.validate(self.data)
+
+    def test_cost(self):
+        self.data["links"][0][2] = True
+        with self.assertRaises(ValueError):
+            r.validate(self.data)
