@@ -103,6 +103,8 @@ def interval(a, b):
     if capacity >= 1 << a["bits"]:
         return {**row, "reason": "ambiguous_wrap"}
     delta = difference(a, b)
+    if max(delta["rx_bytes"], delta["tx_bytes"]) > capacity:
+        return {**row, "reason": "above_capacity"}
     for direction in ("rx", "tx"):
         octets = delta[direction + "_bytes"]
         row[direction + "_bps"] = octets * 8 / seconds

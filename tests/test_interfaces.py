@@ -81,3 +81,7 @@ class InterfaceTests(unittest.TestCase):
     def test_ambiguous(self):
         a, b = [{**x, "bits":32, "speed_mbps":10000} for x in (self.a,self.b)]
         self.assertEqual(m.interval(a,b)["reason"], "ambiguous_wrap")
+
+    def test_overload(self):
+        bad = {**self.b, "rx_bytes": 13000000}
+        self.assertEqual(m.interval(self.a, bad)["reason"], "above_capacity")
