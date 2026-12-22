@@ -1,3 +1,6 @@
+import json
+from contextlib import redirect_stdout
+from io import StringIO
 import unittest
 
 from scripts import resilience as r
@@ -135,3 +138,11 @@ class RoutingTests(unittest.TestCase):
 
     def test_dot(self):
         self.assertEqual(r.dot(r.graph(self.data)).count(" -- "), 5)
+
+    def cli(self, *args):
+        with redirect_stdout(StringIO()) as out:
+            r.main(list(args))
+        return out.getvalue()
+
+    def test_summary_cli(self):
+        self.assertEqual(json.loads(self.cli("overview"))["reachable"], 10)

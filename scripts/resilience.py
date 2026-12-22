@@ -1,4 +1,5 @@
 """Offline link-state and hop-count planning for undirected lab networks."""
+import argparse
 import heapq
 from ipaddress import IPv4Network, IPv4Address
 from itertools import combinations
@@ -311,3 +312,25 @@ def dot(network):
             if node < peer:
                 lines.append(f'  "{node}" -- "{peer}" [label="{weight}"];')
     return "\n".join([*lines, "}"])
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--plan", type=Path, default=DEFAULT)
+    parser.add_argument("--metric", choices=["cost", "hops"], default="cost")
+    views = {"overview": overview, "links": failures, "routers": node_failures,
+             "loads": load_counts, "double": double_failures, "uncovered": uncovered}
+    parser.add_argument("view", choices=list(views), nargs="?", default="overview")
+    args = parser.parse_args(argv)
+    try:
+        data = load(args.plan)
+        network = graph(data)
+        result = views[args.view](network, args.metric)
+        print(json.dumps(result, indent=2))
+        return 0
+    except (ValueError, OSError, RecursionError) as exc:
+        parser.error(str(exc))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
