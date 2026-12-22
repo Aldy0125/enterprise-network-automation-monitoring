@@ -29,4 +29,6 @@ def parse(row):
     if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamp):
         raise ValueError("expected UTC seconds")
     datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
+    if not 1 <= data["speed_mbps"] <= 1000000:
+        raise ValueError("invalid speed in Mbps")
     return data

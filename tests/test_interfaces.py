@@ -25,3 +25,8 @@ class InterfaceTests(unittest.TestCase):
         row = {**self.raw, **{'timestamp': '2026-02-29T00:00:00Z'}}
         with self.assertRaises(ValueError):
             m.parse(row)
+
+    def test_capacity(self):
+        row = {**self.raw, **{'speed_mbps': '0'}}
+        with self.assertRaises(ValueError):
+            m.parse(row)
