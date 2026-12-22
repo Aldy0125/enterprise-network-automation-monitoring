@@ -209,3 +209,20 @@ def export_csv(results):
         for row in entry["intervals"]:
             writer.writerow({**row, "wraps": "|".join(row.get("wraps", []))})
     return buffer.getvalue().rstrip()
+
+
+def exposition(results):
+    lines = []
+    for key, suffix, factor, help_text in [
+        ("mean_rx_bps", "receive_bits_per_second", 1, "Mean inbound bits per second."),
+        ("mean_tx_bps", "transmit_bits_per_second", 1, "Mean outbound bits per second."),
+        ("coverage_pct", "coverage_ratio", 0.01, "Fraction of usable measurement time."),
+    ]:
+        name = "campus_interface_" + suffix
+        lines.extend([f"# HELP {name} {help_text}", f"# TYPE {name} gauge"])
+        for entry in results:
+            value = entry["summary"][key]
+            if value is not None:
+                labels = f'node="{entry["node"]}",interface="{entry["interface"]}"'
+                lines.append(f"{name}{{{labels}}} {value * factor:.10g}")
+    return "\n".join(lines)

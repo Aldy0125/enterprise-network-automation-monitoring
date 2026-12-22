@@ -126,3 +126,8 @@ class InterfaceTests(unittest.TestCase):
 
     def test_export_csv(self):
         self.assertEqual(len(m.export_csv(m.report(m.load())).splitlines()), 11)
+
+    def test_prometheus(self):
+        text = m.exposition(m.report(m.load()))
+        self.assertIn('interface="eth1"} 0.8', text)
+        self.assertNotIn('interface="eth1"', m.exposition(m.report([self.a])))
