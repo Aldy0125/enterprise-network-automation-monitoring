@@ -149,3 +149,12 @@ def components(network):
         groups.append(sorted(reached))
         todo -= reached
     return groups
+
+
+def overview(network, metric="cost"):
+    distances = [v[0] for v in pairs(network, metric).values() if v]
+    total = len(network) * (len(network) - 1) // 2
+    return {"nodes": len(network), "pairs": total, "reachable": len(distances),
+            "disconnected": total - len(distances), "components": components(network),
+            "diameter": max(distances, default=0) if len(distances) == total else None,
+            "mean_reachable": round(sum(distances) / len(distances), 3) if distances else None}

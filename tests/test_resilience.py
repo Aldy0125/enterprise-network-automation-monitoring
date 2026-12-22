@@ -76,3 +76,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_components(self):
         self.assertEqual(r.components(r.remove(r.graph(self.data), routers=["R3","R5"])), [['R1', 'R2'], ['R4']])
+
+    def test_overview(self):
+        self.assertEqual(r.overview(r.graph(self.data), "hops")["diameter"], 2)
