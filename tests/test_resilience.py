@@ -97,3 +97,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_load_counts(self):
         self.assertEqual(sum(row["pairs"] for row in r.load_counts(r.graph(self.data),"hops")), 15)
+
+    def test_contrast(self):
+        self.assertEqual(r.contrast(r.graph(self.data))[-1]["hop_path_cost"], 8)

@@ -214,3 +214,15 @@ def load_counts(network, metric="cost"):
             for a, b in zip(nodes, nodes[1:]):
                 counts[tuple(sorted((a, b)))] += 1
     return [{"link": list(k), "pairs": v} for k, v in sorted(counts.items())]
+
+
+def contrast(network):
+    rows = []
+    shortest = pairs(network, "hops")
+    for key, choice in pairs(network).items():
+        if not choice or shortest[key][1] == choice[1]:
+            continue
+        path = shortest[key][1]
+        rows.append({"pair": list(key), "min_cost": choice[0], "cost_path": list(choice[1]),
+                     "hop_path": list(path), "hop_path_cost": sum(network[a][b] for a, b in zip(path, path[1:]))})
+    return rows
