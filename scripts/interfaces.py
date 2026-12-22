@@ -62,5 +62,7 @@ def series(rows):
     result = {}
     for identity, items in groupby(sorted(rows, key=lambda row: (*key(row), row["timestamp"])), key=key):
         batch = list(items)
+        if len({item["timestamp"] for item in batch}) != len(batch):
+            raise ValueError(f"duplicate timestamp for {identity}")
         result[identity] = batch
     return result
