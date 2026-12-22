@@ -79,3 +79,20 @@ def owner(data, address):
         if lan.network_address < ip < lan.broadcast_address:
             return name
     raise ValueError("no LAN owns this host")
+
+
+def paths(network, source, metric="cost"):
+    if source not in network:
+        raise ValueError("unknown source")
+    best = {}
+    queue = [(0, (source,))]
+    while queue:
+        distance, path = heapq.heappop(queue)
+        node = path[-1]
+        if node in best:
+            continue
+        best[node] = (distance, path)
+        for peer, cost in network[node].items():
+            if peer not in best:
+                heapq.heappush(queue, (distance + cost, path + (peer,)))
+    return best

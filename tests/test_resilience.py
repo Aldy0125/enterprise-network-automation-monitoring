@@ -52,3 +52,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_owner(self):
         self.assertEqual(r.owner(self.data, "10.10.4.10"), 'R4')
+
+    def test_paths(self):
+        self.assertEqual(r.paths(r.graph(self.data), "R4")["R5"], (4, ('R4', 'R3', 'R2', 'R1', 'R5')))
