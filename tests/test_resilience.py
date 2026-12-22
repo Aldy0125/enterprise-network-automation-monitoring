@@ -114,3 +114,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_convergence(self):
         self.assertEqual(r.convergence(r.remove(r.graph(self.data),routers=["R3","R5"]))["partitioned"], 2)
+
+    def test_reweight(self):
+        self.assertEqual(r.route(r.reweight(r.graph(self.data),"R4","R5",1),"R4","R5")["distance"], 1)

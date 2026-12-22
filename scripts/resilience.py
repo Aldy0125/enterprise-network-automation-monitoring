@@ -252,3 +252,11 @@ def convergence(network):
                 if path and final[k[0]][k[1]] == 16]
     return {"rounds": len(history) - 1, "distances": final, "over_limit": exceeded,
             "partitioned": overview(network)["disconnected"]}
+
+
+def reweight(network, a, b, cost):
+    if b not in network.get(a, {}) or type(cost) is not int or not 1 <= cost <= 65535:
+        raise ValueError("invalid link or cost")
+    changed = remove(network)
+    changed[a][b] = changed[b][a] = cost
+    return changed
