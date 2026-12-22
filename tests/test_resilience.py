@@ -195,3 +195,14 @@ class RoutingTests(unittest.TestCase):
         self.data["routers"] = dict(reversed(list(self.data["routers"].items())))
         self.assertEqual(r.pairs(original), r.pairs(r.graph(self.data)))
         self.assertEqual(r.dot(original), r.dot(r.graph(self.data)))
+
+    def test_duplicate_input(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+
+        with TemporaryDirectory() as directory:
+            file = Path(directory) / "topology.json"
+            for text in ('{"routers":{},"routers":{}}', " " * 65537):
+                file.write_text(text)
+                with self.assertRaises(ValueError):
+                    r.load(file)
