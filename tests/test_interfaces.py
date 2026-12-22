@@ -65,3 +65,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_difference(self):
         self.assertEqual(m.difference({**self.a,"bits":32,"rx_bytes":2**32-9},{**self.b,"bits":32,"rx_bytes":1})["rx_bytes"], 10)
+
+    def test_interval(self):
+        self.assertEqual(m.interval(self.a, self.b)["tx_bps"], 4000000)

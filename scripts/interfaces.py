@@ -90,3 +90,17 @@ def difference(a, b):
         raise ValueError("counter baseline changed")
     modulus = 1 << a["bits"]
     return {key: (b[key] - a[key]) % modulus for key in COUNTERS}
+
+
+def interval(a, b):
+    seconds = elapsed(a, b)
+    reason = discontinuity(a, b)
+    row = {"node": a["node"], "interface": a["interface"], "start": a["timestamp"],
+           "end": b["timestamp"], "seconds": seconds, "reason": reason}
+    if reason:
+        return row
+    delta = difference(a, b)
+    for direction in ("rx", "tx"):
+        octets = delta[direction + "_bytes"]
+        row[direction + "_bps"] = octets * 8 / seconds
+    return row
