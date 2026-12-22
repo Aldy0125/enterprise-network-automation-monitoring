@@ -85,3 +85,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_failures(self):
         self.assertEqual(sum(row["lost"] for row in r.failures(r.graph(self.data))), 0)
+
+    def test_node_failures(self):
+        self.assertEqual(r.node_failures(r.remove(r.graph(self.data), [("R4","R5")]))[2]["transit_loss"], 3)

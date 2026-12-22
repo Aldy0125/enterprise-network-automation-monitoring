@@ -185,3 +185,14 @@ def failures(network, metric="cost"):
                            "rerouted": sum(c["kind"] == "rerouted" for c in changes),
                            "max_delta": max((c["delta"] or 0 for c in changes), default=0)})
     return sorted(result, key=lambda x: (-x["lost"], -x["max_delta"], x["link"]))
+
+
+def node_failures(network, metric="cost"):
+    rows = []
+    for node in sorted(network):
+        changes = impact(network, remove(network, routers=[node]), metric)
+        lost = [c["pair"] for c in changes if c["kind"] == "lost"]
+        rows.append({"router": node, "direct_loss": sum(node in pair for pair in lost),
+                     "transit_loss": sum(node not in pair for pair in lost),
+                     "rerouted": sum(c["kind"] == "rerouted" for c in changes)})
+    return rows
