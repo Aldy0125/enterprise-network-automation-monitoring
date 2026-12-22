@@ -39,4 +39,6 @@ def validate(data):
         if not isinstance(link, list) or len(link) != 3:
             raise ValueError("expected [source, destination, cost]")
         a, b, cost = link
+        if not all(isinstance(n, str) and n in routers for n in (a, b)) or a == b:
+            raise ValueError("invalid link endpoints")
     return data

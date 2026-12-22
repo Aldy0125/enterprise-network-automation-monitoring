@@ -20,3 +20,8 @@ class RoutingTests(unittest.TestCase):
         self.data["routers"]["R2"] = "10.10.1.0/25"
         with self.assertRaises(ValueError):
             r.validate(self.data)
+
+    def test_node(self):
+        self.data["links"].append(["R1", "R6", 2])
+        with self.assertRaises(ValueError):
+            r.validate(self.data)
