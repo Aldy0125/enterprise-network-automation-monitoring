@@ -111,3 +111,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_reasons(self):
         self.assertEqual(m.summary(m.intervals(m.load())[5:])["excluded"], {'reset': 1})
+
+    def test_saturation(self):
+        self.assertEqual(m.saturation(m.intervals(m.load())[:5])[0]["seconds"], 50)

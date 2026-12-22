@@ -144,3 +144,18 @@ def summary(items):
         if reason:
             result["excluded"][reason] = result["excluded"].get(reason, 0) + 1
     return result
+
+
+def saturation(items, threshold=80):
+    if not 0 < threshold <= 100:
+        raise ValueError("utilization threshold must be in (0, 100]")
+    spans = []
+    for row in items:
+        if row["reason"] or max(row["rx_pct"], row["tx_pct"]) < threshold:
+            continue
+        if spans and spans[-1]["end"] == row["start"]:
+            spans[-1]["end"] = row["end"]
+            spans[-1]["seconds"] += row["seconds"]
+        else:
+            spans.append({k: row[k] for k in ("start", "end", "seconds")})
+    return spans
