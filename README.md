@@ -168,6 +168,13 @@ Bandingkan jalur terpendek berdasarkan biaya dan hop, kemudian periksa dampak pu
 [Panduan ring lima router](netauto/docs/ring.md) menjelaskan jalur cadangan, tabel forwarding, dan simulasi pertukaran jarak tanpa perangkat.
 
 
+## Trafik interface
+
+    python -m scripts.interfaces
+
+[Analisis penghitung](netauto/monitoring/interfaces.md) menghitung laju RX/TX, cakupan pengukuran, dan periode utilisasi tinggi dari CSV atau snapshot Linux tersimpan. Pengambilan data SNMP langsung masih dalam rencana.
+
+
 ## Network Health Monitor
 
 Buat laporan HTML dari simulasi gangguan dan pemulihan dua arah tanpa koneksi ke router.

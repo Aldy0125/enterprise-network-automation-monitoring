@@ -47,7 +47,7 @@ Ritme kerja: **3–4 hari per minggu dengan commit kecil dan rutin.** Setiap fas
 - [x] Monitor ICMP antar-loopback, replay JSON, dan laporan HTML offline dengan tes simulasi
 - [ ] Deploy stack setelah lab aktif dan verifikasi Prometheus targets
 - [ ] Pastikan dashboard Grafana menampilkan probe aktual
-- [ ] Tambahkan SNMP/interface counters dan metrik trafik
+- [x] Analisis offline penghitung interface dan metrik trafik\n- [ ] Tambahkan pengambilan SNMP langsung di lab
 - [ ] Integrasikan Alertmanager dan notifikasi setelah kanal disetujui
 
 ## Fase 4: Segmen IoT
