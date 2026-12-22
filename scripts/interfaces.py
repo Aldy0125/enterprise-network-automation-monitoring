@@ -25,4 +25,8 @@ def parse(row):
     for name in ("node", "interface", "epoch"):
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,63}", data[name]):
             raise ValueError(f"invalid {name}")
+    stamp = data["timestamp"]
+    if not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", stamp):
+        raise ValueError("expected UTC seconds")
+    datetime.strptime(stamp, "%Y-%m-%dT%H:%M:%SZ")
     return data

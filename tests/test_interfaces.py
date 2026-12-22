@@ -20,3 +20,8 @@ class InterfaceTests(unittest.TestCase):
         row = {**self.raw, **{'interface': '=formula'}}
         with self.assertRaises(ValueError):
             m.parse(row)
+
+    def test_stamp(self):
+        row = {**self.raw, **{'timestamp': '2026-02-29T00:00:00Z'}}
+        with self.assertRaises(ValueError):
+            m.parse(row)
