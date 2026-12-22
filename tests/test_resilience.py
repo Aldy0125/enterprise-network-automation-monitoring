@@ -35,3 +35,6 @@ class RoutingTests(unittest.TestCase):
         self.data["links"].append(["R2","R1",8])
         with self.assertRaises(ValueError):
             r.validate(self.data)
+
+    def test_graph(self):
+        self.assertEqual(r.graph(self.data)["R5"], {'R4': 8, 'R1': 1})

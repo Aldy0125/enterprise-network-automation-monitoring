@@ -48,3 +48,11 @@ def validate(data):
             raise ValueError("duplicate undirected link")
         seen.add(key)
     return data
+
+
+def graph(data):
+    validate(data)
+    result = {n: {} for n in sorted(data["routers"])}
+    for a, b, cost in data["links"]:
+        result[a][b] = result[b][a] = cost
+    return result
