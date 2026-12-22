@@ -259,6 +259,10 @@ def linux(document, node, stamp, epoch, speeds):
                 continue
             counters = entry["stats64"]
             rx, tx = counters["rx"], counters["tx"]
+            for side in (rx, tx):
+                for key in ("bytes", "packets", "errors", "dropped"):
+                    if type(side[key]) is not int or not 0 <= side[key] < 2**64:
+                        raise ValueError("invalid Linux counter")
             row = dict(timestamp=stamp, node=node, interface=port, epoch=epoch,
                        speed_mbps=speeds[port], bits=64, rx_bytes=rx["bytes"], tx_bytes=tx["bytes"],
                        rx_packets=rx["packets"], tx_packets=tx["packets"],

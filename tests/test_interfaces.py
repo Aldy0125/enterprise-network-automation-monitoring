@@ -137,3 +137,8 @@ class InterfaceTests(unittest.TestCase):
 
     def test_linux(self):
         self.assertEqual(m.linux([{"ifname":"eth1","stats64":dict.fromkeys(("rx","tx"),dict(bytes=10,packets=1,errors=2,dropped=1))}], "r1",self.a["timestamp"],"1",{"eth1":100})[0]["errors"], 4)
+
+    def test_linux_fields(self):
+        bad = dict(bytes=0, packets=0, errors=-1, dropped=0)
+        with self.assertRaises(ValueError):
+            m.linux([{"ifname":"eth1","stats64":{"rx":bad,"tx":bad}}], "r1", self.a["timestamp"], "1", {"eth1":100})
