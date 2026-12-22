@@ -85,3 +85,7 @@ class InterfaceTests(unittest.TestCase):
     def test_overload(self):
         bad = {**self.b, "rx_bytes": 13000000}
         self.assertEqual(m.interval(self.a, bad)["reason"], "above_capacity")
+
+    def test_reset(self):
+        a = {**self.a, "errors": 12}
+        self.assertEqual(m.interval(a, self.b)["reason"], "counter_decrease")

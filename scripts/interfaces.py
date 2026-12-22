@@ -105,6 +105,8 @@ def interval(a, b):
     delta = difference(a, b)
     if max(delta["rx_bytes"], delta["tx_bytes"]) > capacity:
         return {**row, "reason": "above_capacity"}
+    if any(b[key] < a[key] for key in ("rx_packets", "tx_packets", "errors", "discards")):
+        return {**row, "reason": "counter_decrease"}
     for direction in ("rx", "tx"):
         octets = delta[direction + "_bytes"]
         row[direction + "_bps"] = octets * 8 / seconds
