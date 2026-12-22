@@ -1,4 +1,7 @@
 import csv
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 import unittest
 
 from scripts import interfaces as m
@@ -145,3 +148,12 @@ class InterfaceTests(unittest.TestCase):
 
     def test_convert(self):
         self.assertEqual(m.convert([dict(node="r1",timestamp=self.a["timestamp"],epoch="a",speeds={"eth1":100},links=[{"ifname":"eth1","stats64":dict.fromkeys(("rx","tx"),dict(bytes=4,packets=1,errors=0,dropped=1))}])]).splitlines()[1].split(",")[-1], '2')
+
+    def run_cli(self, *args):
+        with redirect_stdout(StringIO()) as out:
+            code = m.main(list(args))
+        return code, out.getvalue()
+
+    def test_cli(self):
+        self.assertEqual(self.run_cli()[0], 0)
+        self.assertEqual(len(json.loads(self.run_cli("--format","json")[1])), 2)

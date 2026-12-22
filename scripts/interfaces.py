@@ -290,3 +290,24 @@ def convert(snapshots):
             raise ValueError("invalid snapshot metadata") from exc
         writer.writerows(rows)
     return output.getvalue().rstrip()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("capture", type=Path, nargs="?", default=EXAMPLE)
+    formats = {"text": text_report, "csv": export_csv, "prometheus": exposition,
+               "json": lambda data: json.dumps(data, indent=2, allow_nan=False)}
+    parser.add_argument("--format", choices=formats, default="text")
+    args = parser.parse_args(argv)
+    try:
+        rows = load(args.capture)
+        results = report(rows)
+        print(formats[args.format](results))
+        return 0
+    except (ValueError, OSError, csv.Error, RecursionError) as exc:
+        print(f"Counter analysis failed: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
