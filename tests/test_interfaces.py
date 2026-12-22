@@ -187,3 +187,8 @@ class InterfaceTests(unittest.TestCase):
         row = m.interval(a, b)
         self.assertEqual(row["rx_bps"], 160)
         self.assertEqual(row["wraps"], ["rx_bytes"])
+
+    def test_streak(self):
+        rows = m.intervals(m.load())[:5]
+        rows[2]["reason"] = "reset"
+        self.assertEqual([e["seconds"] for e in m.saturation(rows)], [20, 20])
