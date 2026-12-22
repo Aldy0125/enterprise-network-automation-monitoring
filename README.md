@@ -158,6 +158,16 @@ Periksa dampak satu paket hilang dan dua duplikat dari sensor lab-east dengan co
 [Panduan telemetri](netauto/iot/README.md) menjelaskan simulasi tiga sensor, pemeriksaan ACL, dan ekspor data untuk Enviro AI Dashboard. Broker MQTT aktif masih dalam rencana.
 
 
+## Latihan routing lima router
+
+Bandingkan jalur terpendek berdasarkan biaya dan hop, kemudian periksa dampak putusnya satu link.
+
+    python -m scripts.resilience compare
+    python -m scripts.resilience changes --cut R4 R5
+
+[Panduan ring lima router](netauto/docs/ring.md) menjelaskan jalur cadangan, tabel forwarding, dan simulasi pertukaran jarak tanpa perangkat.
+
+
 ## Network Health Monitor
 
 Buat laporan HTML dari simulasi gangguan dan pemulihan dua arah tanpa koneksi ke router.
