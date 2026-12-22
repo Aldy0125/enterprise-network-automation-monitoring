@@ -272,3 +272,11 @@ def backup(network, source, target, metric="cost"):
 def uncovered(network, metric="cost"):
     return [list(pair) for pair, selected in pairs(network, metric).items()
             if selected and not backup(network, *pair, metric)["backup"]["reachable"]]
+
+
+def maintenance(network, links, routers=(), metric="cost"):
+    updated = remove(network, links, routers)
+    changes = impact(network, updated, metric)
+    return {"status": overview(updated, metric), "changes": changes,
+            "lost": [item["pair"] for item in changes if item["kind"] == "lost"],
+            "remaining_bridges": bridges(updated)}

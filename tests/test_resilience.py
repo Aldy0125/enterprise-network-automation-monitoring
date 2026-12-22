@@ -123,3 +123,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_uncovered(self):
         self.assertEqual(r.uncovered(r.graph(self.data)), [])
+
+    def test_maintenance(self):
+        self.assertEqual(len(r.maintenance(r.graph(self.data), [("R1","R2"),("R2","R3")])["lost"]), 4)
