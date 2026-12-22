@@ -108,3 +108,14 @@ def route(network, source, target, metric="cost"):
         return {"reachable": False, "path": [], "distance": None}
     distance, nodes = result
     return {"reachable": True, "path": list(nodes), "distance": distance}
+
+
+def table(network, source, metric="cost"):
+    best = paths(network, source, metric)
+    result = []
+    for target in sorted(network):
+        distance, nodes = best.get(target, (None, ()))
+        result.append({"target": target, "distance": distance,
+                       "next_hop": nodes[1] if len(nodes) > 1 else None,
+                       "state": "local" if source == target else "active" if nodes else "unreachable"})
+    return result

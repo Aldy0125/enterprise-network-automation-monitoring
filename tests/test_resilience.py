@@ -64,3 +64,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_route(self):
         self.assertEqual(r.route(r.remove(r.graph(self.data), routers=["R3","R5"]), "R4","R1"), {'reachable': False, 'path': [], 'distance': None})
+
+    def test_table(self):
+        self.assertEqual(r.table(r.graph(self.data), "R4")[0], {'target': 'R1', 'distance': 3, 'next_hop': 'R3', 'state': 'active'})
