@@ -68,3 +68,8 @@ class InterfaceTests(unittest.TestCase):
 
     def test_interval(self):
         self.assertEqual(m.interval(self.a, self.b)["tx_bps"], 4000000)
+
+    def test_frames(self):
+        row = m.interval(self.a, self.b)
+        self.assertEqual(row["rx_pps"], 1000)
+        self.assertEqual(row["rx_mean_bytes"], 1000)

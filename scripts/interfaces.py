@@ -103,4 +103,7 @@ def interval(a, b):
     for direction in ("rx", "tx"):
         octets = delta[direction + "_bytes"]
         row[direction + "_bps"] = octets * 8 / seconds
+        packets = delta[direction + "_packets"]
+        row[direction + "_pps"] = packets / seconds
+        row[direction + "_mean_bytes"] = octets / packets if packets else None
     return row
