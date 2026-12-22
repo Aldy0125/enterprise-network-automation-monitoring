@@ -166,3 +166,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_dot_cli(self):
         self.assertNotIn("R5", self.cli("dot","--down","R5"))
+
+    def test_tables_cli(self):
+        self.assertEqual(self.cli("tables").count("### "), 5)
