@@ -301,3 +301,13 @@ def markdown(data, network, source, metric="cost"):
         distance = row["distance"] if row["distance"] is not None else "-"
         lines.append(f"| {lan} | {row['next_hop'] or '-'} | {distance} | {row['state']} |")
     return "\n".join(lines)
+
+
+def dot(network):
+    lines = ["graph campus {"]
+    for node, peers in sorted(network.items()):
+        lines.append(f'  "{node}";')
+        for peer, weight in sorted(peers.items()):
+            if node < peer:
+                lines.append(f'  "{node}" -- "{peer}" [label="{weight}"];')
+    return "\n".join([*lines, "}"])

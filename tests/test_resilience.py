@@ -132,3 +132,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_markdown(self):
         self.assertEqual(r.markdown(self.data,r.graph(self.data),"R4").splitlines()[-1], '| 10.10.5.0/24 | R3 | 4 | active |')
+
+    def test_dot(self):
+        self.assertEqual(r.dot(r.graph(self.data)).count(" -- "), 5)
