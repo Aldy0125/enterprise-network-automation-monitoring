@@ -55,3 +55,9 @@ class RoutingTests(unittest.TestCase):
 
     def test_paths(self):
         self.assertEqual(r.paths(r.graph(self.data), "R4")["R5"], (4, ('R4', 'R3', 'R2', 'R1', 'R5')))
+
+    def test_hops(self):
+        g = r.graph(self.data)
+        self.assertEqual(r.paths(g, "R4", "hops")["R5"], (1, ("R4", "R5")))
+        with self.assertRaises(ValueError):
+            r.paths(g, "R4", "unsupported")

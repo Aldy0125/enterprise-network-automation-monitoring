@@ -84,6 +84,8 @@ def owner(data, address):
 def paths(network, source, metric="cost"):
     if source not in network:
         raise ValueError("unknown source")
+    if metric not in ("cost", "hops"):
+        raise ValueError("metric must be cost or hops")
     best = {}
     queue = [(0, (source,))]
     while queue:
@@ -94,5 +96,5 @@ def paths(network, source, metric="cost"):
         best[node] = (distance, path)
         for peer, cost in network[node].items():
             if peer not in best:
-                heapq.heappush(queue, (distance + cost, path + (peer,)))
+                heapq.heappush(queue, (distance + (1 if metric == "hops" else cost), path + (peer,)))
     return best
