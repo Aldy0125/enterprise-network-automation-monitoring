@@ -212,3 +212,14 @@ class InterfaceTests(unittest.TestCase):
         delta = m.compare(before, after)[0]
         self.assertEqual(delta["mean_rx_bps_delta"], -2000000)
         self.assertEqual(delta["mean_tx_bps_delta"], 0)
+
+    def test_linux_roundtrip(self):
+        example = m.EXAMPLE.with_name("linux-sample.json")
+        code, csv_text = self.run_cli(str(example), "--convert")
+        self.assertEqual(code, 0)
+        rows = [m.parse(row) for row in csv.DictReader(csv_text.splitlines())]
+        self.assertEqual(m.intervals(rows)[0]["rx_bps"], 80000)
+        data = json.loads(example.read_text())
+        data[0]["epoch"] = None
+        with self.assertRaises(ValueError):
+            m.convert(data)

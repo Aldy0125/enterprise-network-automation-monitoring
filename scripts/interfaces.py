@@ -249,6 +249,8 @@ def compare(baseline, candidate):
 
 def linux(document, node, stamp, epoch, speeds):
     """Convert an offline ip -j -s link snapshot using caller-supplied Mbps."""
+    if not all(isinstance(field, str) and field for field in (node, stamp, epoch)):
+        raise ValueError("expected explicit node, timestamp and epoch strings")
     if not isinstance(document, list):
         raise ValueError("expected iproute2 list")
     result = []
