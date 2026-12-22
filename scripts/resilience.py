@@ -70,3 +70,12 @@ def remove(network, links=(), routers=()):
         for peer in result.pop(node):
             del result[peer][node]
     return result
+
+
+def owner(data, address):
+    ip = IPv4Address(address)
+    for name, prefix in validate(data)["routers"].items():
+        lan = IPv4Network(prefix)
+        if lan.network_address < ip < lan.broadcast_address:
+            return name
+    raise ValueError("no LAN owns this host")

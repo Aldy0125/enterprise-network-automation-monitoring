@@ -49,3 +49,6 @@ class RoutingTests(unittest.TestCase):
         g = r.remove(r.graph(self.data), routers=["R4"])
         self.assertNotIn("R4", g)
         self.assertNotIn("R4", g["R3"])
+
+    def test_owner(self):
+        self.assertEqual(r.owner(self.data, "10.10.4.10"), 'R4')
