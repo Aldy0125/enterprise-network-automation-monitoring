@@ -70,3 +70,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_alternatives(self):
         self.assertEqual(r.alternatives({"A":{"B":2,"C":1},"B":{"A":2,"C":1},"C":{"A":1,"B":1}}, "A","B"), ['B', 'C'])
+
+    def test_pairs(self):
+        self.assertEqual(len(r.pairs(r.graph(self.data))), 10)

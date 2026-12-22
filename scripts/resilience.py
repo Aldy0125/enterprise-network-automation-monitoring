@@ -129,3 +129,13 @@ def alternatives(network, source, target, metric="cost"):
         return []
     return sorted(peer for peer, weight in network[source].items()
                   if best[peer][0] + (weight if metric == "cost" else 1) == best[source][0])
+
+
+def pairs(network, metric="cost"):
+    result = {}
+    for node in sorted(network):
+        best = paths(network, node, metric)
+        for peer in sorted(network):
+            if node < peer:
+                result[node, peer] = best.get(peer)
+    return result
