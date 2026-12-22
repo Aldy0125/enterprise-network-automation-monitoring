@@ -226,3 +226,22 @@ def exposition(results):
                 labels = f'node="{entry["node"]}",interface="{entry["interface"]}"'
                 lines.append(f"{name}{{{labels}}} {value * factor:.10g}")
     return "\n".join(lines)
+
+
+def compare(baseline, candidate):
+    def index(results):
+        return {(r["node"], r["interface"]): r["summary"] for r in results}
+
+    old, new = index(baseline), index(candidate)
+    changes = []
+    for key in sorted(old.keys() | new.keys()):
+        entry = {"node": key[0], "interface": key[1]}
+        if key not in old or key not in new:
+            entry["state"] = "added" if key in new else "removed"
+        else:
+            entry["state"] = "present"
+            for field in ("mean_rx_bps", "mean_tx_bps", "coverage_pct"):
+                a, b = old[key][field], new[key][field]
+                entry[field + "_delta"] = None if None in (a, b) else b - a
+        changes.append(entry)
+    return changes

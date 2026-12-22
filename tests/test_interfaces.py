@@ -131,3 +131,6 @@ class InterfaceTests(unittest.TestCase):
         text = m.exposition(m.report(m.load()))
         self.assertIn('interface="eth1"} 0.8', text)
         self.assertNotIn('interface="eth1"', m.exposition(m.report([self.a])))
+
+    def test_compare(self):
+        self.assertEqual(m.compare(m.report([self.a,self.b]), m.report(m.load()))[-1]["state"], 'added')
