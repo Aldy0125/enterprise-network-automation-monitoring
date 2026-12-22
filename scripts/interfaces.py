@@ -300,6 +300,10 @@ def main(argv=None):
     parser.add_argument("--format", choices=formats, default="text")
     parser.add_argument("--node")
     parser.add_argument("--port")
+    parser.add_argument("--threshold", type=float, default=80)
+    parser.add_argument("--duration", type=int, default=30)
+    parser.add_argument("--coverage", type=float, default=95)
+    parser.add_argument("--check", action="store_true")
     args = parser.parse_args(argv)
     try:
         rows = load(args.capture)
@@ -307,8 +311,12 @@ def main(argv=None):
                 and (args.port is None or row["interface"] == args.port)]
         if not rows:
             raise ValueError("no matching port")
-        results = report(rows)
+        results = report(rows, args.threshold)
+        issues = alerts(results, args.duration, args.coverage)
         print(formats[args.format](results))
+        if args.check and issues:
+            print("\n".join(issues), file=sys.stderr)
+            return 1
         return 0
     except (ValueError, OSError, csv.Error, RecursionError) as exc:
         print(f"Counter analysis failed: {exc}", file=sys.stderr)

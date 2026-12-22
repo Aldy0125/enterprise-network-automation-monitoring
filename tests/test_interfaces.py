@@ -160,3 +160,10 @@ class InterfaceTests(unittest.TestCase):
 
     def test_filter(self):
         self.assertNotIn("router-core-02", self.run_cli("--node","router-core-01","--port","eth1")[1])
+
+    def test_gate(self):
+        from contextlib import redirect_stderr
+
+        with redirect_stderr(StringIO()):
+            self.assertEqual(self.run_cli("--check")[0], 1)
+            self.assertEqual(self.run_cli("--check","--threshold","90","--coverage","80")[0], 0)
