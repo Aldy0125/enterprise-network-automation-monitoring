@@ -56,3 +56,12 @@ def graph(data):
     for a, b, cost in data["links"]:
         result[a][b] = result[b][a] = cost
     return result
+
+
+def remove(network, links=(), routers=()):
+    result = {a: row.copy() for a, row in network.items()}
+    for a, b in links:
+        if b not in result.get(a, {}):
+            raise ValueError(f"missing link {a}-{b}")
+        del result[a][b], result[b][a]
+    return result

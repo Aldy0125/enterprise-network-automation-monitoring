@@ -38,3 +38,9 @@ class RoutingTests(unittest.TestCase):
 
     def test_graph(self):
         self.assertEqual(r.graph(self.data)["R5"], {'R4': 8, 'R1': 1})
+
+    def test_outage(self):
+        g = r.graph(self.data)
+        changed = r.remove(g, [("R1", "R2"), ("R2", "R3")])
+        self.assertFalse(changed["R2"])
+        self.assertIn("R2", g["R1"])
