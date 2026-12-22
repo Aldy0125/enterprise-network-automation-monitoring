@@ -117,3 +117,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_reweight(self):
         self.assertEqual(r.route(r.reweight(r.graph(self.data),"R4","R5",1),"R4","R5")["distance"], 1)
+
+    def test_backup(self):
+        self.assertEqual(r.backup(r.graph(self.data),"R4","R5")["backup"]["distance"], 8)

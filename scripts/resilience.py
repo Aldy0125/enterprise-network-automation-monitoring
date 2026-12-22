@@ -260,3 +260,10 @@ def reweight(network, a, b, cost):
     changed = remove(network)
     changed[a][b] = changed[b][a] = cost
     return changed
+
+
+def backup(network, source, target, metric="cost"):
+    primary = route(network, source, target, metric)
+    nodes = primary["path"]
+    residual = remove(network, zip(nodes, nodes[1:]))
+    return {"primary": primary, "backup": route(residual, source, target, metric)}
