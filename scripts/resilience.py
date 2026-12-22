@@ -139,3 +139,13 @@ def pairs(network, metric="cost"):
             if node < peer:
                 result[node, peer] = best.get(peer)
     return result
+
+
+def components(network):
+    todo = set(network)
+    groups = []
+    while todo:
+        reached = set(paths(network, min(todo)))
+        groups.append(sorted(reached))
+        todo -= reached
+    return groups
