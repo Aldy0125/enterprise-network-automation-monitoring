@@ -34,3 +34,22 @@ def parse(row):
     if data["bits"] not in (32, 64) or any(data[k] >= 1 << data["bits"] for k in COUNTERS):
         raise ValueError("counter exceeds 32 or 64 bit range")
     return data
+
+
+def load(path=EXAMPLE):
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size > 8 * 1024**2:
+        raise ValueError("expected a CSV up to 8 MiB")
+    with path.open(encoding="utf-8-sig", newline="") as file:
+        reader = csv.DictReader(file, strict=True)
+        if tuple(reader.fieldnames or ()) != FIELDS:
+            raise ValueError("wrong CSV header")
+        rows = []
+        for row in reader:
+            try:
+                rows.append(parse(row))
+            except ValueError as exc:
+                raise ValueError(f"CSV line {reader.line_num}: {exc}") from exc
+    if not rows:
+        raise ValueError("empty capture")
+    return rows

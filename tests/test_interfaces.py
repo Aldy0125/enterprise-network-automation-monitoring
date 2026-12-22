@@ -35,3 +35,14 @@ class InterfaceTests(unittest.TestCase):
         row = {**self.raw, **{'bits': '32', 'tx_bytes': '4294967296'}}
         with self.assertRaises(ValueError):
             m.parse(row)
+
+    def test_file(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+
+        self.assertEqual(len(m.load()), 12)
+        with TemporaryDirectory() as directory:
+            invalid = Path(directory) / "bad.csv"
+            invalid.write_text(m.EXAMPLE.read_text().splitlines()[0] + "\ninvalid\n")
+            with self.assertRaisesRegex(ValueError, "line 2"):
+                m.load(invalid)
