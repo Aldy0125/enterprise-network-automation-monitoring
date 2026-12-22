@@ -98,3 +98,13 @@ def paths(network, source, metric="cost"):
             if peer not in best:
                 heapq.heappush(queue, (distance + (1 if metric == "hops" else cost), path + (peer,)))
     return best
+
+
+def route(network, source, target, metric="cost"):
+    if target not in network:
+        raise ValueError("unknown target")
+    result = paths(network, source, metric).get(target)
+    if result is None:
+        return {"reachable": False, "path": [], "distance": None}
+    distance, nodes = result
+    return {"reachable": True, "path": list(nodes), "distance": distance}

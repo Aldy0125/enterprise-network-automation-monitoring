@@ -61,3 +61,6 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(r.paths(g, "R4", "hops")["R5"], (1, ("R4", "R5")))
         with self.assertRaises(ValueError):
             r.paths(g, "R4", "unsupported")
+
+    def test_route(self):
+        self.assertEqual(r.route(r.remove(r.graph(self.data), routers=["R3","R5"]), "R4","R1"), {'reachable': False, 'path': [], 'distance': None})
