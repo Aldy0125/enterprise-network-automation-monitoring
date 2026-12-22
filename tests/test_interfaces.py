@@ -15,3 +15,8 @@ class InterfaceTests(unittest.TestCase):
         for bad in ("-1", "1.0", "1e6", "0" * 21):
             with self.assertRaises(ValueError):
                 m.parse({**self.raw, "errors": bad})
+
+    def test_identities(self):
+        row = {**self.raw, **{'interface': '=formula'}}
+        with self.assertRaises(ValueError):
+            m.parse(row)

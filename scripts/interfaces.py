@@ -22,4 +22,7 @@ def parse(row):
         if not re.fullmatch("[0-9]{1,20}", row[name]):
             raise ValueError(f"expected unsigned integer for {name}")
         data[name] = int(row[name])
+    for name in ("node", "interface", "epoch"):
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,63}", data[name]):
+            raise ValueError(f"invalid {name}")
     return data
