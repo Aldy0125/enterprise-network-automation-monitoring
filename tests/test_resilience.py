@@ -94,3 +94,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_articulation(self):
         self.assertEqual(r.articulation(r.remove(r.graph(self.data), [("R4","R5")])), ['R1', 'R2', 'R3'])
+
+    def test_load_counts(self):
+        self.assertEqual(sum(row["pairs"] for row in r.load_counts(r.graph(self.data),"hops")), 15)

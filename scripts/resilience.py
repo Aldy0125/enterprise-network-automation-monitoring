@@ -204,3 +204,13 @@ def bridges(network):
 
 def articulation(network):
     return [r["router"] for r in node_failures(network) if r["transit_loss"]]
+
+
+def load_counts(network, metric="cost"):
+    counts = {(a, b): 0 for a in network for b in network[a] if a < b}
+    for choice in pairs(network, metric).values():
+        if choice:
+            nodes = choice[1]
+            for a, b in zip(nodes, nodes[1:]):
+                counts[tuple(sorted((a, b)))] += 1
+    return [{"link": list(k), "pairs": v} for k, v in sorted(counts.items())]
