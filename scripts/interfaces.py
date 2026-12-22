@@ -118,3 +118,7 @@ def interval(a, b):
         row[direction + "_pps"] = packets / seconds
         row[direction + "_mean_bytes"] = octets / packets if packets else None
     return row
+
+
+def intervals(rows):
+    return [interval(a, b) for items in series(rows).values() for a, b in zip(items, items[1:])]
