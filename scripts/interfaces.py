@@ -107,6 +107,9 @@ def interval(a, b):
         return {**row, "reason": "above_capacity"}
     if any(b[key] < a[key] for key in ("rx_packets", "tx_packets", "errors", "discards")):
         return {**row, "reason": "counter_decrease"}
+    row["errors"] = delta["errors"]
+    row["discards"] = delta["discards"]
+    row["wraps"] = [k for k in ("rx_bytes", "tx_bytes") if b[k] < a[k]]
     for direction in ("rx", "tx"):
         octets = delta[direction + "_bytes"]
         row[direction + "_bps"] = octets * 8 / seconds

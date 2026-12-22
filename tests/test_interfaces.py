@@ -89,3 +89,7 @@ class InterfaceTests(unittest.TestCase):
     def test_reset(self):
         a = {**self.a, "errors": 12}
         self.assertEqual(m.interval(a, self.b)["reason"], "counter_decrease")
+
+    def test_faults(self):
+        row = m.interval(self.a, self.b)
+        self.assertEqual((row["errors"], row["discards"], row["wraps"]), (1, 0, []))
