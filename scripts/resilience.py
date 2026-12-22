@@ -31,6 +31,9 @@ def validate(data):
         private = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
         if net.prefixlen > 30 or not any(net.subnet_of(IPv4Network(p)) for p in private):
             raise ValueError("expected a private LAN with usable hosts")
+        if any(net.overlaps(existing) for existing in networks):
+            raise ValueError("overlapping LANs")
+        networks.append(net)
     seen = set()
     for link in links:
         if not isinstance(link, list) or len(link) != 3:

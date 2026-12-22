@@ -15,3 +15,8 @@ class RoutingTests(unittest.TestCase):
         self.data["routers"]["R1"] = "192.0.2.0/24"
         with self.assertRaises(ValueError):
             r.validate(self.data)
+
+    def test_overlap(self):
+        self.data["routers"]["R2"] = "10.10.1.0/25"
+        with self.assertRaises(ValueError):
+            r.validate(self.data)
