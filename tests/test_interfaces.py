@@ -123,3 +123,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_text_report(self):
         self.assertEqual(m.text_report(m.report(m.load())).splitlines()[-1], 'router-core-02/eth1 | 8.00% | 4.00% | 80.00% | 4/5')
+
+    def test_export_csv(self):
+        self.assertEqual(len(m.export_csv(m.report(m.load())).splitlines()), 11)

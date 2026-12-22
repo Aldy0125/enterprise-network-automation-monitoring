@@ -196,3 +196,16 @@ def text_report(results):
         lines.append(f"{entry['node']}/{entry['interface']} | {fmt(s['mean_rx_pct'])} | "
                      f"{fmt(s['mean_tx_pct'])} | {fmt(s['coverage_pct'])} | {s['valid']}/{s['intervals']}")
     return "\n".join(lines)
+
+
+def export_csv(results):
+    buffer = io.StringIO()
+    columns = ("node", "interface", "start", "end", "seconds", "reason", "rx_bps", "tx_bps",
+               "rx_pps", "tx_pps", "rx_pct", "tx_pct", "rx_mean_bytes", "tx_mean_bytes",
+               "errors", "discards", "wraps")
+    writer = csv.DictWriter(buffer, columns, lineterminator="\n")
+    writer.writeheader()
+    for entry in results:
+        for row in entry["intervals"]:
+            writer.writerow({**row, "wraps": "|".join(row.get("wraps", []))})
+    return buffer.getvalue().rstrip()
