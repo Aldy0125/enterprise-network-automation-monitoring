@@ -120,3 +120,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_backup(self):
         self.assertEqual(r.backup(r.graph(self.data),"R4","R5")["backup"]["distance"], 8)
+
+    def test_uncovered(self):
+        self.assertEqual(r.uncovered(r.graph(self.data)), [])

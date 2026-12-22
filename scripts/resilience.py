@@ -267,3 +267,8 @@ def backup(network, source, target, metric="cost"):
     nodes = primary["path"]
     residual = remove(network, zip(nodes, nodes[1:]))
     return {"primary": primary, "backup": route(residual, source, target, metric)}
+
+
+def uncovered(network, metric="cost"):
+    return [list(pair) for pair, selected in pairs(network, metric).items()
+            if selected and not backup(network, *pair, metric)["backup"]["reachable"]]
