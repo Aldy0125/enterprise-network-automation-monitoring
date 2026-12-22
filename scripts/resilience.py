@@ -200,3 +200,7 @@ def node_failures(network, metric="cost"):
 
 def bridges(network):
     return [record["link"] for record in failures(network) if record["lost"]]
+
+
+def articulation(network):
+    return [r["router"] for r in node_failures(network) if r["transit_loss"]]

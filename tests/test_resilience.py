@@ -91,3 +91,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_bridges(self):
         self.assertEqual(len(r.bridges(r.remove(r.graph(self.data),[("R4","R5")]))), 4)
+
+    def test_articulation(self):
+        self.assertEqual(r.articulation(r.remove(r.graph(self.data), [("R4","R5")])), ['R1', 'R2', 'R3'])
