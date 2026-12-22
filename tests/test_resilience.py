@@ -146,3 +146,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_summary_cli(self):
         self.assertEqual(json.loads(self.cli("overview"))["reachable"], 10)
+
+    def test_cut(self):
+        self.assertEqual(json.loads(self.cli("--down","R2","--down","R4"))["disconnected"], 2)

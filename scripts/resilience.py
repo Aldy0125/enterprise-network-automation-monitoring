@@ -321,10 +321,14 @@ def main(argv=None):
     views = {"overview": overview, "links": failures, "routers": node_failures,
              "loads": load_counts, "double": double_failures, "uncovered": uncovered}
     parser.add_argument("view", choices=list(views), nargs="?", default="overview")
+    parser.add_argument("--cut", nargs=2, action="append", default=[], metavar=("A", "B"))
+    parser.add_argument("--down", action="append", default=[], metavar="ROUTER")
     args = parser.parse_args(argv)
     try:
         data = load(args.plan)
         network = graph(data)
+        original = network
+        network = remove(original, args.cut, args.down)
         result = views[args.view](network, args.metric)
         print(json.dumps(result, indent=2))
         return 0
