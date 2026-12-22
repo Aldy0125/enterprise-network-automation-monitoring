@@ -18,3 +18,18 @@ Gunakan --check untuk mengembalikan kode 1 bila utilisasi salah satu arah mencap
     python -m scripts.interfaces current.csv --format prometheus
 
 Perbandingan menghasilkan selisih nilai saat ini terhadap baseline. Ekspor Prometheus berupa teks satu kali. Tidak ada layanan HTTP yang dijalankan.
+
+## Berkas masukan
+
+Ikuti urutan kolom counters.csv. Waktu menggunakan UTC berakhiran Z. Satu pasangan node dan interface harus memiliki satu baris per waktu. Naikkan epoch jika perangkat atau penghitung dimulai ulang. Setiap baris berisi penghitung kumulatif byte, paket, error dan discard. Gunakan lebar 32 atau 64 bit yang sama untuk seluruh penghitung.
+
+Jika kapasitas interval cukup untuk satu putaran penuh penghitung byte, hasil ambigu dan interval dikecualikan. Penurunan penghitung paket, error atau discard juga membatalkan interval. Sistem tidak menebak waktu reboot. Periksa nilai reason di keluaran CSV.
+
+### Konversi snapshot Linux
+
+Simpan keluaran ip -j -s link sebagai nilai links dalam setiap elemen array JSON. Sertakan node, epoch, timestamp dan speeds berupa objek nama interface ke Mbps. Contoh bentuk satu pengamatan tersedia di [linux-sample.json](linux-sample.json).
+
+    python -m scripts.interfaces netauto/monitoring/linux-sample.json --convert > /tmp/links.csv
+    python -m scripts.interfaces /tmp/links.csv
+
+Gunakan shell yang menghasilkan UTF-8. Hanya port yang tercantum di speeds yang dibaca. Kolom errors dan discards menjumlahkan kedua arah. Konverter memerlukan stats64.

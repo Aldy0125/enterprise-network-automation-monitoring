@@ -1,0 +1,56 @@
+[
+  {
+    "node": "r1",
+    "timestamp": "2026-01-01T00:00:00Z",
+    "epoch": "boot1",
+    "speeds": {
+      "eth1": 100
+    },
+    "links": [
+      {
+        "ifname": "eth1",
+        "stats64": {
+          "rx": {
+            "bytes": 0,
+            "packets": 0,
+            "errors": 0,
+            "dropped": 0
+          },
+          "tx": {
+            "bytes": 0,
+            "packets": 0,
+            "errors": 0,
+            "dropped": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "node": "r1",
+    "timestamp": "2026-01-01T00:00:10Z",
+    "epoch": "boot1",
+    "speeds": {
+      "eth1": 100
+    },
+    "links": [
+      {
+        "ifname": "eth1",
+        "stats64": {
+          "rx": {
+            "bytes": 100000,
+            "packets": 100,
+            "errors": 0,
+            "dropped": 0
+          },
+          "tx": {
+            "bytes": 50000,
+            "packets": 50,
+            "errors": 0,
+            "dropped": 0
+          }
+        }
+      }
+    ]
+  }
+]
