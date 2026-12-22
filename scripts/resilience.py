@@ -64,4 +64,9 @@ def remove(network, links=(), routers=()):
         if b not in result.get(a, {}):
             raise ValueError(f"missing link {a}-{b}")
         del result[a][b], result[b][a]
+    for node in routers:
+        if node not in result:
+            raise ValueError(f"missing node {node}")
+        for peer in result.pop(node):
+            del result[peer][node]
     return result

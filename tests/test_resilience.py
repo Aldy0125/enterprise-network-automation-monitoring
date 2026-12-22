@@ -44,3 +44,8 @@ class RoutingTests(unittest.TestCase):
         changed = r.remove(g, [("R1", "R2"), ("R2", "R3")])
         self.assertFalse(changed["R2"])
         self.assertIn("R2", g["R1"])
+
+    def test_router_loss(self):
+        g = r.remove(r.graph(self.data), routers=["R4"])
+        self.assertNotIn("R4", g)
+        self.assertNotIn("R4", g["R3"])
