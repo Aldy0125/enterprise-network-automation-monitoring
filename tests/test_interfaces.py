@@ -73,3 +73,7 @@ class InterfaceTests(unittest.TestCase):
         row = m.interval(self.a, self.b)
         self.assertEqual(row["rx_pps"], 1000)
         self.assertEqual(row["rx_mean_bytes"], 1000)
+
+    def test_utilization(self):
+        row = m.interval(self.a, self.b)
+        self.assertEqual((row["rx_pct"], row["tx_pct"]), (80, 40))
