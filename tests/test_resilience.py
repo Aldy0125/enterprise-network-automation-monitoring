@@ -157,3 +157,6 @@ class RoutingTests(unittest.TestCase):
         with redirect_stdout(StringIO()):
             self.assertEqual(r.main(["changes","--down","R4"]), 1)
             self.assertEqual(r.main(["changes","--cut","R4","R5"]), 0)
+
+    def test_rip_cli(self):
+        self.assertEqual(json.loads(self.cli("rip","--cut","R1","R2"))["rounds"], 4)

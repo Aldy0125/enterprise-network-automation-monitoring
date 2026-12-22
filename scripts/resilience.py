@@ -320,7 +320,7 @@ def main(argv=None):
     parser.add_argument("--metric", choices=["cost", "hops"], default="cost")
     views = {"overview": overview, "links": failures, "routers": node_failures,
              "loads": load_counts, "double": double_failures, "uncovered": uncovered}
-    parser.add_argument("view", choices=list(views) + ["changes"], nargs="?", default="overview")
+    parser.add_argument("view", choices=list(views) + ["rip"] + ["changes"], nargs="?", default="overview")
     parser.add_argument("--cut", nargs=2, action="append", default=[], metavar=("A", "B"))
     parser.add_argument("--down", action="append", default=[], metavar="ROUTER")
     parser.add_argument("--weight", nargs=3, action="append", default=[], metavar=("A", "B", "COST"))
@@ -336,6 +336,9 @@ def main(argv=None):
             changes = impact(original, network, args.metric)
             print(json.dumps(changes, indent=2))
             return int(any(c["kind"] == "lost" for c in changes))
+        if args.view == "rip":
+            print(json.dumps(convergence(network), indent=2))
+            return 0
         result = views[args.view](network, args.metric)
         print(json.dumps(result, indent=2))
         return 0
