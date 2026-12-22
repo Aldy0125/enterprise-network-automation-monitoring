@@ -130,4 +130,6 @@ def summary(items):
     duration = sum(row["seconds"] for row in valid)
     result = {"intervals": len(items), "valid": len(valid), "seconds": total,
               "measured_seconds": duration, "coverage_pct": 100 * duration / total if total else None}
+    for key in ("rx_bps", "tx_bps", "rx_pct", "tx_pct", "rx_pps", "tx_pps"):
+        result["mean_" + key] = sum(r[key] * r["seconds"] for r in valid) / duration if duration else None
     return result
