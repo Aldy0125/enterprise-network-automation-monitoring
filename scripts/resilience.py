@@ -320,11 +320,14 @@ def main(argv=None):
     parser.add_argument("--metric", choices=["cost", "hops"], default="cost")
     views = {"overview": overview, "links": failures, "routers": node_failures,
              "loads": load_counts, "double": double_failures, "uncovered": uncovered}
-    parser.add_argument("view", choices=list(views) + ["tables"] + ["dot"] + ["compare"] + ["rip"] + ["changes"], nargs="?", default="overview")
+    parser.add_argument("view", choices=list(views) + ["route"] + ["tables"] + ["dot"] + ["compare"] + ["rip"] + ["changes"], nargs="?", default="overview")
     parser.add_argument("--cut", nargs=2, action="append", default=[], metavar=("A", "B"))
     parser.add_argument("--down", action="append", default=[], metavar="ROUTER")
     parser.add_argument("--weight", nargs=3, action="append", default=[], metavar=("A", "B", "COST"))
+    parser.add_argument("--pair", nargs=2, metavar=("SOURCE", "TARGET"))
     args = parser.parse_args(argv)
+    if bool(args.pair) != (args.view == "route"):
+        parser.error("use --pair with the route view")
     try:
         data = load(args.plan)
         network = graph(data)
@@ -349,6 +352,14 @@ def main(argv=None):
             for node in network:
                 print(markdown(data, network, node, args.metric), end="\n\n")
             return 0
+        if args.view == "route":
+            a, b = [value if value in network else owner(data, value) for value in args.pair]
+            if a == b:
+                raise ValueError("choose two different routers")
+            result = backup(network, a, b, args.metric)
+            result["equal_cost_next_hops"] = alternatives(network, a, b, args.metric)
+            print(json.dumps(result, indent=2))
+            return int(not result["primary"]["reachable"])
         result = views[args.view](network, args.metric)
         print(json.dumps(result, indent=2))
         return 0

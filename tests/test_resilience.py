@@ -169,3 +169,6 @@ class RoutingTests(unittest.TestCase):
 
     def test_tables_cli(self):
         self.assertEqual(self.cli("tables").count("### "), 5)
+
+    def test_route_cli(self):
+        self.assertEqual(json.loads(self.cli("route","--pair","10.10.4.10","R5"))["primary"]["distance"], 4)
