@@ -25,6 +25,12 @@ def validate(data):
     for name, prefix in routers.items():
         if not re.fullmatch(r"[A-Za-z][A-Za-z0-9-]{0,30}", name):
             raise ValueError("invalid router name")
+        if not isinstance(prefix, str) or "/" not in prefix:
+            raise ValueError("expected an IPv4 LAN")
+        net = IPv4Network(prefix)
+        private = ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")
+        if net.prefixlen > 30 or not any(net.subnet_of(IPv4Network(p)) for p in private):
+            raise ValueError("expected a private LAN with usable hosts")
     seen = set()
     for link in links:
         if not isinstance(link, list) or len(link) != 3:
