@@ -80,4 +80,6 @@ def elapsed(a, b):
 def discontinuity(a, b):
     if a["epoch"] != b["epoch"]:
         return "reset"
+    if a["speed_mbps"] != b["speed_mbps"] or a["bits"] != b["bits"]:
+        return "reconfigured"
     return None

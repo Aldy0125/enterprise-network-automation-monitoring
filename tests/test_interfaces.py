@@ -59,3 +59,6 @@ class InterfaceTests(unittest.TestCase):
 
     def test_discontinuity(self):
         self.assertEqual(m.discontinuity(self.a, {**self.b,"epoch":"boot2"}), 'reset')
+
+    def test_renegotiate(self):
+        self.assertEqual(m.discontinuity(self.a, {**self.b, "speed_mbps":100}), "reconfigured")
