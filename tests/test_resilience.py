@@ -103,3 +103,11 @@ class RoutingTests(unittest.TestCase):
 
     def test_rip_rounds(self):
         self.assertEqual([v["R4"]["R1"] for v in r.rip_rounds(r.graph(self.data))], [16, 16, 2])
+
+    def test_rip_limit(self):
+        nodes = [f"R{i}" for i in range(17)]
+        g = {node: {} for node in nodes}
+        for a, b in zip(nodes, nodes[1:]):
+            g[a][b] = g[b][a] = 1
+        final = r.rip_rounds(g)[-1]
+        self.assertEqual((final["R0"]["R15"], final["R0"]["R16"]), (15, 16))
