@@ -48,6 +48,12 @@ jobs:
           python -m scripts.telemetry generate --count 144 --output "$capture"
           python -m scripts.telemetry inspect "$capture" --fleet --expected 144 --max-loss 0 --format csv
           python -m scripts.telemetry inspect netauto/iot/example.jsonl --expected 8 --max-loss 12.5 --format events
+      - name: Exercise routing and resilience scenarios
+        run: |
+          python -m scripts.resilience route --pair 10.10.4.10 10.10.5.10
+          python -m scripts.resilience changes --cut R4 R5
+          python -m scripts.resilience double
+          python -m scripts.resilience rip --down R4
       - name: Validate Compose model without starting containers
         working-directory: netauto/monitoring
         env:
