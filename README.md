@@ -220,3 +220,18 @@ Rincian ada di [netauto/docs/02-roadmap.md](netauto/docs/02-roadmap.md).
 ## Lisensi
 
 MIT. Lihat [netauto/LICENSE](netauto/LICENSE).
+
+### Small topology atlas
+
+Run `python -m scripts.atlas --size 5 --resilient` from the repository root
+to list five-router designs that survive any one link failure. Omit both
+filters for all 142 connected simple graphs on two through six routers,
+one per isomorphism class. Use `python -m scripts.atlas --plan G3-7`
+to print a triangle in the JSON format accepted by the resilience lab.
+
+Each CSV row stores an ID, router count and space-separated endpoint pairs.
+For example, 12 connects R1 and R2. IDs encode the order and hexadecimal
+adjacency mask with edges 12, 13, ... in lexicographic order from the low bit.
+All links have unit cost. Diameter counts hops and worst loss counts unordered
+router pairs disconnected by one failed link. These offline results assume
+independent links and say nothing about shared power, capacity or convergence time.
