@@ -18,3 +18,10 @@ class AtlasTests(unittest.TestCase):
         from collections import Counter
         sizes = Counter(len(p["routers"]) for p in atlas.catalog().values())
         self.assertEqual(sizes, {2: 1, 3: 2, 4: 6, 5: 21, 6: 112})
+
+    def test_unique_up_to_relabeling(self):
+        signatures = set()
+        for key, plan in atlas.catalog().items():
+            signature = atlas.signature(lab.graph(plan))
+            self.assertNotIn(signature, signatures, key)
+            signatures.add(signature)

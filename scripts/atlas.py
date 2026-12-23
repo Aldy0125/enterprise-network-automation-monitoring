@@ -21,3 +21,13 @@ def catalog(path=CATALOG):
                 raise ValueError("duplicate topology")
             result[key] = plan(int(size), links)
     return result
+
+
+def signature(network):
+    """Canonical adjacency string for the small lab catalog."""
+    from itertools import permutations, combinations
+
+    if len(network) > 6:
+        raise ValueError("canonicalization limited to six routers")
+    return min(tuple(b in network[a] for a, b in combinations(order, 2))
+               for order in permutations(network))
