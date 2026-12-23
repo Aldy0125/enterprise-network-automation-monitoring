@@ -33,3 +33,18 @@ class AtlasTests(unittest.TestCase):
             for (a, b), (distance, _) in lab.pairs(network).items():
                 self.assertEqual(history[-1][a][b], distance, key)
                 self.assertEqual(history[distance - 1][a][b], 16, key)
+
+    def test_outages(self):
+        for key, plan in atlas.catalog().items():
+            network = lab.graph(plan)
+            for row in lab.failures(network):
+                a, b = row["link"]
+                seen = {a}
+                stack = [a]
+                while stack:
+                    node = stack.pop()
+                    for peer in network[node]:
+                        if peer not in seen and {node, peer} != {a, b}:
+                            seen.add(peer)
+                            stack.append(peer)
+                self.assertEqual(row["lost"], len(seen) * (len(network) - len(seen)), key)
