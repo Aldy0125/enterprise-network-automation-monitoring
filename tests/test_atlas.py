@@ -13,3 +13,8 @@ class AtlasTests(unittest.TestCase):
         for key, plan in atlas.catalog().items():
             with self.subTest(key=key):
                 self.assertEqual(len(lab.components(lab.graph(plan))), 1)
+
+    def test_catalog_population(self):
+        from collections import Counter
+        sizes = Counter(len(p["routers"]) for p in atlas.catalog().values())
+        self.assertEqual(sizes, {2: 1, 3: 2, 4: 6, 5: 21, 6: 112})
