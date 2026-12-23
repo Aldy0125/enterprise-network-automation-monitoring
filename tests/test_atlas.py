@@ -48,3 +48,7 @@ class AtlasTests(unittest.TestCase):
                             seen.add(peer)
                             stack.append(peer)
                 self.assertEqual(row["lost"], len(seen) * (len(network) - len(seen)), key)
+
+    def test_chain(self):
+        self.assertEqual(atlas.describe(atlas.plan(4, "12 23 34")),
+                         dict(routers=4, links=3, diameter=3, bridges=3, worst_lost_pairs=4))

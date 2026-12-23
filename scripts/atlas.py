@@ -31,3 +31,12 @@ def signature(network):
         raise ValueError("canonicalization limited to six routers")
     return min(tuple(b in network[a] for a, b in combinations(order, 2))
                for order in permutations(network))
+
+
+def describe(plan):
+    network = lab.graph(plan)
+    failures = lab.failures(network)
+    return {"routers": len(network), "links": len(plan["links"]),
+            "diameter": lab.overview(network)["diameter"],
+            "bridges": sum(bool(row["lost"]) for row in failures),
+            "worst_lost_pairs": max(row["lost"] for row in failures)}
