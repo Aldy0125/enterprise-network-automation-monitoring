@@ -1,19 +1,15 @@
 # Otomasi konfigurasi
 
-Komponen otomasi yang tersedia:
+Mulai dari [inventori dan variabel perangkat](../../inventory/) serta [templat Jinja2](../../templates/). Pilih alur yang sesuai dengan perangkat tujuan.
 
-- [Inventori dan variabel perangkat](../../inventory/)
-- [Template Jinja2](../../templates/)
-- [Playbook render IOS-style lokal](../../playbooks/generate_config.yml)
-- [Playbook render FRR lokal](../../playbooks/render_frr_configs.yml)
-- [Contoh konfigurasi IOS-style](../../output/)
-- [Snapshot konfigurasi FRR](../lab/configs/)
-- [Tes inventori, render, backup, dan drift](../../tests/)
+- [Pembuatan konfigurasi bergaya IOS](../../playbooks/generate_config.yml) menghasilkan [contoh konfigurasi lokal](../../output/).
+- [Pembuatan konfigurasi FRR](../../playbooks/render_frr_configs.yml) menghasilkan [konfigurasi awal lab](../lab/configs/).
+- [Pengujian](../../tests/) memeriksa inventori, hasil pembuatan konfigurasi, cadangan, dan perbedaan dari acuan.
 
-## Backup dan drift detection
+## Pencadangan dan pemeriksaan perubahan
 
-Tooling backup FRR mengambil `show running-config` melalui Docker tanpa mengubah router. Snapshot disimpan lokal dengan izin terbatas, diverifikasi dengan manifest SHA-256, dan tidak boleh di-commit. Drift checker membandingkan snapshot aktual dengan baseline hasil render Ansible.
+Skrip membaca konfigurasi FRR dengan `show running-config` melalui Docker tanpa mengubah router. Salinan disimpan secara lokal dengan izin terbatas dan diperiksa menggunakan daftar nilai SHA-256. Jangan masukkan salinan tersebut ke Git.
 
-Ikuti [panduan backup dan drift detection](backup-and-drift.md) untuk perintah, verifikasi integritas, dan batas keamanan.
+Skrip membandingkan konfigurasi aktif dengan acuan yang dibuat Ansible. Jika ada perbedaan, operator dapat memeriksanya melalui [panduan pencadangan dan pemeriksaan perubahan](backup-and-drift.md). Pemulihan dan perbaikan tidak berjalan otomatis.
 
-**Status:** script dan unit test tersedia; backup runtime belum diambil karena lab belum di-deploy. Tidak ada restore otomatis atau remediation otomatis.
+Skrip dan uji unit tersedia. Cadangan dari router aktif belum diambil karena lab belum dijalankan.
