@@ -56,3 +56,13 @@ class AtlasTests(unittest.TestCase):
     def test_triangle_only(self):
         rows = list(atlas.select(3, resilient=True))
         self.assertEqual([row["links"] for row in rows], [3])
+
+    def test_export(self):
+        from contextlib import redirect_stdout
+        import io
+        import json
+
+        out = io.StringIO()
+        with redirect_stdout(out):
+            atlas.main(["--plan", "G2-1"])
+        self.assertEqual(json.loads(out.getvalue()), atlas.plan(2, "12"))

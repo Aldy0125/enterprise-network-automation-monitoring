@@ -49,3 +49,28 @@ def select(size=None, resilient=False):
         stats = describe(item)
         if not resilient or not stats["bridges"]:
             yield {"id": key, **stats}
+
+
+def main(argv=None):
+    import argparse
+    import json
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--size", type=int, choices=range(2, 7))
+    parser.add_argument("--resilient", action="store_true")
+    parser.add_argument("--plan", help="export one topology by ID")
+    args = parser.parse_args(argv)
+    if args.plan is not None:
+        if args.size or args.resilient:
+            parser.error("use --plan alone")
+        plans = catalog()
+        if args.plan not in plans:
+            parser.error("unknown plan")
+        result = plans[args.plan]
+    else:
+        result = list(select(args.size, args.resilient))
+    print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()
