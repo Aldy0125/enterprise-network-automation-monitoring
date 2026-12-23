@@ -235,3 +235,19 @@ adjacency mask with edges 12, 13, ... in lexicographic order from the low bit.
 All links have unit cost. Diameter counts hops and worst loss counts unordered
 router pairs disconnected by one failed link. These offline results assume
 independent links and say nothing about shared power, capacity or convergence time.
+
+### Choosing one additional link
+
+Run `python -m scripts.upgrades --plan G6-1f` to study the six-router star.
+Its central router failure isolates all five leaves, losing ten pairs.
+Adding R2-R3 keeps one pair connected, reducing that loss to nine.
+The failed router's own destinations are excluded in every trial.
+
+Omit the flag to regenerate `netauto/lab/upgrades.csv` for all 112
+six-router designs. An independent component-merging calculation supplied
+the reference counts. The routing simulator checks them in the test suite.
+For each plan the tool minimizes worst loss, then the sum across failures,
+then favors no change and finally alphabetical link order. In 56 plans a
+new link improves at least one of the first two measures. Equal failure
+weights are a planning assumption. No installation costs or site constraints
+are modeled.
