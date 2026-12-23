@@ -52,3 +52,7 @@ class AtlasTests(unittest.TestCase):
     def test_chain(self):
         self.assertEqual(atlas.describe(atlas.plan(4, "12 23 34")),
                          dict(routers=4, links=3, diameter=3, bridges=3, worst_lost_pairs=4))
+
+    def test_triangle_only(self):
+        rows = list(atlas.select(3, resilient=True))
+        self.assertEqual([row["links"] for row in rows], [3])

@@ -40,3 +40,12 @@ def describe(plan):
             "diameter": lab.overview(network)["diameter"],
             "bridges": sum(bool(row["lost"]) for row in failures),
             "worst_lost_pairs": max(row["lost"] for row in failures)}
+
+
+def select(size=None, resilient=False):
+    for key, item in catalog().items():
+        if size is not None and len(item["routers"]) != size:
+            continue
+        stats = describe(item)
+        if not resilient or not stats["bridges"]:
+            yield {"id": key, **stats}
