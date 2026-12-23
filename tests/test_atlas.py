@@ -25,3 +25,11 @@ class AtlasTests(unittest.TestCase):
             signature = atlas.signature(lab.graph(plan))
             self.assertNotIn(signature, signatures, key)
             signatures.add(signature)
+
+    def test_rip(self):
+        for key, plan in atlas.catalog().items():
+            network = lab.graph(plan)
+            history = lab.rip_rounds(network)
+            for (a, b), (distance, _) in lab.pairs(network).items():
+                self.assertEqual(history[-1][a][b], distance, key)
+                self.assertEqual(history[distance - 1][a][b], 16, key)
