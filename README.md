@@ -1,41 +1,41 @@
-# Enterprise Network Automation & Monitoring Platform
+# Otomasi dan pemantauan jaringan perusahaan
 
-Platform jaringan enterprise **virtual** yang dikonfigurasi secara otomatis dan dipantau secara bertahap, termasuk segmen IoT yang terisolasi. Proyek ini dibangun sebagai portofolio jaringan komputer dengan fokus pada Infrastructure as Code, otomasi konfigurasi, dan bukti pengujian yang dapat direproduksi.
+Saya menggunakan jaringan virtual untuk mempelajari cara membuat konfigurasi router dari inventori, memeriksa konektivitas, serta memisahkan akses perangkat IoT. Dengan menyimpan rancangan dalam kode, saya dapat menelusuri perubahan dan mengulang pengujian.
 
-> **Status lab.** Inventori YAML, template Jinja2, playbook render lokal, definisi lab Containerlab dua router FRR, validator topologi, tooling backup/drift, runtime preflight, OSPF verification, dan konfigurasi monitoring Prometheus/Grafana sudah tersedia. **Lab dan monitoring stack belum di-deploy**; tidak ada hasil runtime OSPF, ping, ICMP monitoring, VLAN, atau IoT yang diklaim berhasil.
+> **Status pengujian** — Inventori YAML, templat Jinja2, otomasi Ansible, rancangan lab Containerlab, pemeriksaan topologi, pencadangan, dan konfigurasi Prometheus serta Grafana sudah tersedia. Lab dua router FRR dan layanan pemantauan belum dijalankan di perangkat tujuan. Uji otomatis dan simulasi belum membuktikan konektivitas OSPF, ping, VLAN, atau IoT pada jaringan aktif.
 
 ## Tujuan
 
-1. Membangun topologi enterprise kecil dengan VLAN, routing antar-VLAN, dan segmentasi.
-2. Mengganti konfigurasi manual dengan **otomasi berbasis kode**: satu sumber kebenaran (YAML), template konfigurasi, dan deployment yang dapat diulang.
-3. Memantau kesehatan jaringan (availability, latency, interface, trafik) dengan dashboard dan alert.
-4. Menambahkan **segmen IoT** (broker MQTT dan sensor simulasi) yang terisolasi dengan kebijakan akses yang jelas.
-5. Mendokumentasikan semuanya sehingga orang lain dapat mereproduksi lab ini.
+1. Merancang jaringan kecil dengan VLAN dan perutean antar-VLAN.
+2. Menghasilkan konfigurasi perangkat dari satu inventori YAML.
+3. Memantau ketersediaan perangkat, waktu respons, dan trafik antarmuka melalui dasbor dan peringatan.
+4. Memisahkan sensor IoT dan perantara pesan MQTT dengan aturan akses yang jelas.
+5. Mendokumentasikan pengujian agar dapat diulang.
 
 ## Batasan
 
 - Lab berjalan pada lingkungan virtual di satu laptop; tidak ada perangkat fisik.
 - Ini bukan sistem produksi. Skala dan kinerja yang dilaporkan hanya berlaku untuk lab ini.
-- Containerlab menggunakan Docker pada Linux/WSL2. Deployment runtime harus diuji pada laptop sebelum status lab dapat dinyatakan aktif.
+- Containerlab menggunakan Docker pada Linux/WSL2. Penerapan lab harus diuji pada laptop sebelum status lab dapat dinyatakan aktif.
 - Lab awal memakai dua router FRR dan Linux bridge privat. Bridge tersebut bukan switch Cisco dan belum menyediakan VLAN/SVI.
-- Monitoring tahap awal hanya menguji ICMP reachability dan latency management IP. SNMP/interface counters belum tersedia.
-- Tidak ada deployment, perubahan DNS/hosting, atau konfigurasi perangkat aktif yang dilakukan oleh GitHub Actions atau script preflight.
-- Backup dan verifikasi runtime hanya berjalan setelah lab aktif; unit test menggunakan mock dan tidak menggantikan pengujian jaringan sebenarnya.
+- Pemantauan awal hanya menguji keterjangkauan dan waktu respons alamat pengelolaan melalui ICMP. SNMP/penghitung antarmuka belum tersedia.
+- Tidak ada penerapan, perubahan DNS/hosting, atau konfigurasi perangkat aktif yang dilakukan oleh GitHub Actions atau skrip pemeriksaan awal.
+- Pencadangan dan verifikasi langsung hanya berjalan setelah lab aktif; uji unit menyimulasikan respons dan tetap perlu dilengkapi pengujian jaringan langsung.
 
 ## Dokumen
 
 | Dokumen | Isi |
 |---|---|
 | [Ringkasan proyek](netauto/docs/00-ringkasan-proyek.md) | Masalah, ruang lingkup, dan ukuran keberhasilan |
-| [Arsitektur dan IP plan](netauto/docs/01-arsitektur-dan-ip-plan.md) | Lab bootstrap, VLAN target, dan rencana alamat IP |
-| [Roadmap](netauto/docs/02-roadmap.md) | Fase kerja dan daftar periksa |
-| [Panduan lab Containerlab](netauto/lab/README.md) | Persiapan, deployment manual, verifikasi, dan teardown |
-| [Runtime preflight dan verifikasi](netauto/lab/runtime-verification.md) | Pemeriksaan Docker, Containerlab, OSPF, route, dan ping |
-| [Backup dan drift detection](netauto/automation/backup-and-drift.md) | Backup privat, manifest SHA-256, dan perbandingan konfigurasi |
-| [Monitoring stack](netauto/monitoring/README.md) | Prometheus, Blackbox Exporter, Grafana, dashboard, dan alert rule |
+| [Arsitektur dan rencana alamat IP](netauto/docs/01-arsitektur-dan-ip-plan.md) | Lab bootstrap, VLAN target, dan rencana alamat IP |
+| [Rencana pengembangan](netauto/docs/02-roadmap.md) | Fase kerja dan daftar periksa |
+| [Panduan lab Containerlab](netauto/lab/README.md) | Persiapan, penerapan manual, verifikasi, dan penghentian lab |
+| [Pemeriksaan awal dan verifikasi](netauto/lab/runtime-verification.md) | Pemeriksaan Docker, Containerlab, OSPF, route, dan ping |
+| [Pencadangan dan deteksi perubahan](netauto/automation/backup-and-drift.md) | Cadangan privat, manifest SHA-256, dan perbandingan konfigurasi |
+| [Layanan pemantauan](netauto/monitoring/README.md) | Prometheus, Blackbox Exporter, Grafana, dasbor, dan aturan peringatan |
 | [ADR-0001](netauto/docs/decisions/ADR-0001-platform-lab.md) | Keputusan platform lab |
 
-## Uji offline tanpa perangkat
+## Pengujian lokal tanpa perangkat
 
 Jalankan dari direktori utama proyek dengan Python 3.10 atau lebih baru. Gunakan lingkungan virtual jika perlu.
 
@@ -47,18 +47,18 @@ python scripts/validate_topology.py
 python scripts/validate_monitoring.py
 ```
 
-Tes memeriksa inventori, konflik alamat IP/VLAN, hasil render Jinja2, struktur topologi Containerlab, isolasi bridge, backup atomik, izin file, normalisasi drift, preflight read-only, logika verifikasi OSPF/ping, serta konsistensi Prometheus/Grafana. Test runtime memakai mock subprocess; tidak membuat container dan tidak menghubungi perangkat.
+Tes memeriksa inventori, konflik alamat IP/VLAN, keluaran Jinja2, struktur topologi Containerlab, isolasi bridge, cadangan atomik, izin file, normalisasi drift, pemeriksaan awal tanpa perubahan, logika verifikasi OSPF/ping, serta konsistensi Prometheus/Grafana. Pengujian menyimulasikan proses eksternal tanpa membuat kontainer atau menghubungi perangkat.
 
 ## Dua alur inventori
 
 | Inventori | Tujuan | Eksekusi |
 |---|---|---|
 | `inventory/hosts.yml` | Contoh render konfigurasi IOS-style untuk dua router dan satu switch | Lokal, tanpa koneksi perangkat |
-| `inventory/lab_hosts.yml` | Render startup config FRR untuk dua router Containerlab | Lokal, tanpa koneksi SSH |
+| `inventory/lab_hosts.yml` | Pembuatan konfigurasi awal FRR untuk dua router Containerlab | Lokal, tanpa koneksi SSH |
 
 Contoh konfigurasi IOS-style tetap disimpan untuk demonstrasi template umum. Lab virtual yang baru menggunakan FRR dan Linux bridge. Keduanya merupakan alur terpisah dan tidak boleh dianggap sebagai konfigurasi yang sudah diterapkan ke perangkat.
 
-### Render konfigurasi FRR
+### Membuat konfigurasi FRR
 
 ```sh
 ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml --syntax-check
@@ -66,11 +66,11 @@ ansible-playbook -i inventory/lab_hosts.yml playbooks/render_frr_configs.yml
 git diff -- netauto/lab/configs/
 ```
 
-Playbook menggunakan `connection: local`. File hasil render berada di [netauto/lab/configs](netauto/lab/configs/), dan menjadi startup config untuk topologi Containerlab.
+Playbook menggunakan `connection: local`. Berkas keluaran berada di [netauto/lab/configs](netauto/lab/configs/), dan menjadi konfigurasi awal untuk topologi Containerlab.
 
-## Preflight dan verifikasi runtime
+## Pemeriksaan awal dan verifikasi saat lab aktif
 
-Sebelum deployment manual, jalankan:
+Jalankan pemeriksaan ini sebelum menyiapkan lab secara manual.
 
 ```sh
 python scripts/preflight_lab.py
@@ -78,26 +78,26 @@ python scripts/preflight_lab.py
 
 Perintah tersebut memeriksa executable Docker/Containerlab, status daemon, dan image lokal. Image yang hilang dilaporkan sebagai warning; tidak ada pull/build/deploy otomatis.
 
-Setelah operator meninjau prasyarat dan melakukan deployment manual, verifikasi enam kondisi OSPF adjacency, OSPF route, dan ping loopback:
+Setelah operator meninjau prasyarat dan melakukan penerapan manual, verifikasi enam kondisi terkait hubungan tetangga OSPF, rute OSPF, dan ping loopback:
 
 ```sh
 python scripts/verify_frr_lab.py
 ```
 
-Hasil yang diharapkan adalah `6/6 checks passed`. Sampai lab dijalankan, status runtime tetap **belum diverifikasi**. Lihat [runtime runbook](netauto/lab/runtime-verification.md).
+Hasil yang diharapkan adalah `6/6 checks passed`. Sampai lab dijalankan, status pengujian langsung tetap **belum diverifikasi**. Lihat [panduan verifikasi lab](netauto/lab/runtime-verification.md).
 
-## Backup dan configuration drift
+## Pencadangan dan pemeriksaan perubahan konfigurasi
 
-Setelah lab aktif, ambil snapshot konfigurasi:
+Setelah lab aktif, ambil salinan konfigurasi:
 
 ```sh
 python scripts/backup_frr_configs.py
 python scripts/verify_backup_manifest.py --backup-dir netauto/automation/backups/<TIMESTAMP>
 ```
 
-Backup disimpan lokal di `netauto/automation/backups/`, dengan manifest SHA-256, izin direktori `0700`, dan izin file `0600` pada sistem POSIX. Verifikasi snapshot dengan `scripts/verify_backup_manifest.py`. Folder ini dikecualikan dari Git; konfigurasi mentah jangan di-commit.
+Cadangan disimpan lokal di `netauto/automation/backups/`, dengan manifest SHA-256, izin direktori `0700`, dan izin file `0600` pada sistem POSIX. Verifikasi salinan dengan `scripts/verify_backup_manifest.py`. Folder ini dikecualikan dari Git; konfigurasi mentah jangan di-commit.
 
-Bandingkan snapshot dengan baseline hasil render:
+Bandingkan salinan dengan acuan yang dihasilkan Ansible.
 
 ```sh
 python scripts/check_config_drift.py \
@@ -105,13 +105,13 @@ python scripts/check_config_drift.py \
   --actual netauto/automation/backups/<TIMESTAMP>/router-core-01.conf
 ```
 
-Drift adalah sinyal untuk review, bukan perintah remediation. Tidak ada restore atau perubahan konfigurasi otomatis. Baca [panduan backup dan drift](netauto/automation/backup-and-drift.md).
+Jika konfigurasi berbeda dari acuan, periksa penyebabnya terlebih dahulu. Program tidak memulihkan atau mengubah konfigurasi secara otomatis. Baca [panduan pencadangan dan perbandingan konfigurasi](netauto/automation/backup-and-drift.md).
 
-## Monitoring Prometheus dan Grafana
+## Pemantauan dengan Prometheus dan Grafana
 
-Monitoring tahap awal menggunakan Prometheus, Blackbox Exporter, dan Grafana untuk ICMP availability serta latency kedua router. Dashboard dan alert rule diprovisikan dari file Git. Container monitoring bergabung ke external Docker network `enam-mgmt`; dashboard dan Prometheus hanya bind ke `127.0.0.1`.
+Pemantauan awal menggunakan Prometheus, Blackbox Exporter, dan Grafana untuk ketersediaan dan waktu respons ICMP kedua router. Dasbor dan aturan peringatan dibuat dari berkas di Git. Kontainer pemantauan bergabung ke jaringan eksternal Docker `enam-mgmt`. Dasbor dan Prometheus hanya menerima koneksi melalui `127.0.0.1`.
 
-Stack belum dijalankan. Deployment hanya setelah lab aktif, file `.env` lokal dibuat dengan password Grafana yang kuat, dan `docker compose config --quiet` lulus.
+Jalankan layanan hanya setelah lab aktif, file `.env` lokal dibuat dengan kata sandi Grafana yang kuat, dan `docker compose config --quiet` lulus.
 
 ```sh
 python scripts/validate_monitoring.py
@@ -122,7 +122,7 @@ docker compose config --quiet
 docker compose up -d
 ```
 
-Lihat [monitoring runbook](netauto/monitoring/README.md). Saat ini belum ada SNMP, interface counters, Alertmanager, atau notifikasi eksternal.
+Lihat [panduan pemantauan](netauto/monitoring/README.md). Saat ini belum ada SNMP, penghitung antarmuka, Alertmanager, atau notifikasi eksternal.
 
 ## Hasil uji otomatis historis
 
@@ -134,7 +134,7 @@ Pada [pengujian 18 Desember 2026](https://github.com/Aldy0125/enterprise-network
 | Semua perangkat | Hasil dua router dan satu switch identik dengan file yang disimpan di Git |
 | Semua perangkat dijalankan ulang | Ketiga host mencatat `changed=0` dan `failed=0` |
 
-Workflow [GitHub Actions](.github/workflows/check-configs.yml) mengompilasi script, menjalankan unit test offline, memvalidasi topologi dan konfigurasi monitoring, serta memeriksa syntax dan idempotensi render Ansible. CI tidak menjalankan Containerlab atau membuktikan konektivitas jaringan.
+Alur kerja [GitHub Actions](.github/workflows/check-configs.yml) mengompilasi script, menjalankan uji unit lokal, memvalidasi topologi dan konfigurasi pemantauan, serta memeriksa syntax dan idempotensi render Ansible. CI tidak menjalankan Containerlab atau membuktikan konektivitas jaringan.
 
 ## Lab virtual Containerlab
 
@@ -147,7 +147,7 @@ Alamat awal lab:
 | router-core-01 | 172.31.240.11/24 | 10.254.0.1/29 | 10.255.0.1/32 |
 | router-core-02 | 172.31.240.12/24 | 10.254.0.2/29 | 10.255.0.2/32 |
 
-Segmen data menggunakan OSPF Area 0 pada konfigurasi startup. Ini adalah rancangan konfigurasi, bukan hasil pengujian runtime.
+Segmen data menggunakan OSPF Area 0 pada konfigurasi awal. Ini adalah rancangan konfigurasi, bukan hasil pengujian langsung.
 
 ## Simulasi sensor IoT
 
@@ -168,14 +168,14 @@ Bandingkan jalur terpendek berdasarkan biaya dan hop, kemudian periksa dampak pu
 [Panduan ring lima router](netauto/docs/ring.md) menjelaskan jalur cadangan, tabel forwarding, dan simulasi pertukaran jarak tanpa perangkat.
 
 
-## Trafik interface
+## Trafik antarmuka
 
     python -m scripts.interfaces
 
-[Analisis penghitung](netauto/monitoring/interfaces.md) menghitung laju RX/TX, cakupan pengukuran, dan periode utilisasi tinggi dari CSV atau snapshot Linux tersimpan. Pengambilan data SNMP langsung masih dalam rencana.
+[Analisis penghitung](netauto/monitoring/interfaces.md) menghitung laju RX/TX, cakupan pengukuran, dan periode utilisasi tinggi dari CSV atau salinan Linux tersimpan. Pengambilan data SNMP langsung masih dalam rencana.
 
 
-## Network Health Monitor
+## Pemantauan kondisi jaringan
 
 Buat laporan HTML dari simulasi gangguan dan pemulihan dua arah tanpa koneksi ke router.
 
@@ -200,54 +200,41 @@ Jalankan dua contoh berikut tanpa menyalakan lab. Perintah pertama menampilkan m
 - **IoT (rencana):** MQTT (Mosquitto), sensor simulasi Python.
 - **Kualitas:** PyYAML/Jinja2, unittest, Ansible syntax/render/idempotence, GitHub Actions.
 
-## Roadmap singkat
+## Tahap pengembangan
 
-- [x] Fondasi repository, dokumen, dan keputusan platform lab
+- [x] Fondasi repositori, dokumen, dan keputusan platform lab
 - [x] Inventori dan render konfigurasi lokal
-- [x] Definisi topologi Containerlab dan startup config FRR
-- [x] Tooling backup privat dan pemeriksaan drift (unit-tested)
-- [x] Script preflight dan runtime verification (unit-tested)
-- [x] Konfigurasi monitoring ICMP Prometheus/Grafana dan dashboard provisioning (static-tested)
-- [ ] Deployment lab serta verifikasi OSPF dan konektivitas aktual
-- [ ] Deploy monitoring dan verifikasi Prometheus targets serta Grafana dashboard
-- [ ] SNMP/interface counters, Alertmanager, dan notifikasi
+- [x] Definisi topologi Containerlab dan konfigurasi awal FRR
+- [x] Pencadangan privat dan pemeriksaan penyimpangan konfigurasi (lulus uji unit)
+- [x] Skrip pemeriksaan awal dan verifikasi lab (lulus uji unit)
+- [x] Konfigurasi pemantauan ICMP dan penyediaan dasbor Prometheus/Grafana (lulus pemeriksaan statis)
+- [ ] Penerapan lab serta verifikasi OSPF dan konektivitas aktual
+- [ ] Menjalankan pemantauan dan memeriksa sasaran Prometheus serta dasbor Grafana
+- [ ] SNMP/penghitung antarmuka, Alertmanager, dan notifikasi
 - [ ] VLAN, trunk, routing antar-VLAN, dan routing keluar
 - [ ] Segmen IoT dan ACL
 - [ ] Dokumentasi akhir, demo, dan hasil ukur
 
 Rincian ada di [netauto/docs/02-roadmap.md](netauto/docs/02-roadmap.md).
 
+## Katalog topologi kecil
+
+Jalankan `python -m scripts.atlas --size 5 --resilient` dari folder utama untuk mencari rancangan lima router yang tetap terhubung saat satu sambungan putus. Tanpa kedua opsi itu, program menampilkan 142 bentuk jaringan terhubung dengan dua sampai enam router. Dua bentuk yang hanya berbeda nama router dihitung sekali.
+
+Perintah `python -m scripts.atlas --plan G3-7` menampilkan topologi segitiga dalam format JSON yang dapat dibaca simulator.
+
+Setiap baris CSV menyimpan pengenal, jumlah router, dan pasangan titik yang terhubung. Misalnya, `12` menghubungkan R1 dan R2. Pengenal memuat jumlah router dan kode heksadesimal untuk sambungan yang ada. Urutan bit dimulai dari bit terendah untuk pasangan 12, 13, dan seterusnya.
+
+Semua sambungan berbobot satu. Diameter adalah jumlah lompatan terbesar di antara rute terpendek semua pasangan. Dampak terburuk dihitung dari banyaknya pasangan yang kehilangan koneksi ketika satu sambungan putus. Setiap pasangan dihitung sekali. Simulasi menganggap gangguan tiap sambungan berdiri sendiri dan belum memperhitungkan sumber listrik bersama, kapasitas, atau waktu penyesuaian rute.
+
+## Memilih satu sambungan tambahan
+
+Jalankan `python -m scripts.upgrades --plan G6-1f` untuk melihat contoh topologi bintang dengan enam router. Ketika router pusat mati, kelima router lainnya terisolasi. Sepuluh pasangan kehilangan koneksi. Sambungan R2–R3 mempertahankan satu pasangan sehingga jumlah yang terputus turun menjadi sembilan. Router yang mati dikeluarkan dari perhitungan.
+
+Tanpa opsi `--plan`, program menghasilkan kembali data `netauto/lab/upgrades.csv` untuk 112 topologi enam router. Perhitungan terpisah dengan menggabungkan kelompok router yang saling terhubung menghasilkan nilai acuan. Tes membandingkannya dengan simulasi rute.
+
+Program mengutamakan sambungan dengan dampak terburuk terkecil, lalu jumlah kehilangan terkecil di seluruh percobaan. Jika hasilnya sama, program mengutamakan rancangan tanpa perubahan, lalu memilih berdasarkan urutan nama sambungan. Pada 56 topologi, penambahan satu jalur memperbaiki sedikitnya satu ukuran. Semua kegagalan diberi bobot sama. Biaya pemasangan dan kondisi lokasi belum dimodelkan.
+
 ## Lisensi
 
 MIT. Lihat [netauto/LICENSE](netauto/LICENSE).
-
-### Small topology atlas
-
-Run `python -m scripts.atlas --size 5 --resilient` from the repository root
-to list five-router designs that survive any one link failure. Omit both
-filters for all 142 connected simple graphs on two through six routers,
-one per isomorphism class. Use `python -m scripts.atlas --plan G3-7`
-to print a triangle in the JSON format accepted by the resilience lab.
-
-Each CSV row stores an ID, router count and space-separated endpoint pairs.
-For example, 12 connects R1 and R2. IDs encode the order and hexadecimal
-adjacency mask with edges 12, 13, ... in lexicographic order from the low bit.
-All links have unit cost. Diameter counts hops and worst loss counts unordered
-router pairs disconnected by one failed link. These offline results assume
-independent links and say nothing about shared power, capacity or convergence time.
-
-### Choosing one additional link
-
-Run `python -m scripts.upgrades --plan G6-1f` to study the six-router star.
-Its central router failure isolates all five leaves, losing ten pairs.
-Adding R2-R3 keeps one pair connected, reducing that loss to nine.
-The failed router's own destinations are excluded in every trial.
-
-Omit the flag to regenerate `netauto/lab/upgrades.csv` for all 112
-six-router designs. An independent component-merging calculation supplied
-the reference counts. The routing simulator checks them in the test suite.
-For each plan the tool minimizes worst loss, then the sum across failures,
-then favors no change and finally alphabetical link order. In 56 plans a
-new link improves at least one of the first two measures. Equal failure
-weights are a planning assumption. No installation costs or site constraints
-are modeled.
