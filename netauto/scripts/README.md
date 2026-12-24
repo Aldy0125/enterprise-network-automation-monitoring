@@ -1,3 +1,3 @@
-# scripts/
+# Skrip pendukung
 
-Skrip bantu: setup lingkungan, backup, dan pemeriksaan. Ditambahkan seiring kebutuhan.
+Folder ini disiapkan untuk skrip penyiapan lingkungan, pencadangan, dan pemeriksaan jaringan. Skrip ditambahkan sesuai kebutuhan proyek.
