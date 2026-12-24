@@ -10,7 +10,7 @@ Setiap subnet /24 menyediakan 253 alamat klien setelah alamat jaringan, broadcas
 
 ## Matriks koneksi awal
 
-| Asal | MGMT | SERVERS | USERS | IOT | GUEST |
+| Source | MGMT | SERVERS | USERS | IOT | GUEST |
 |---|---|---|---|---|---|
 | MGMT | local | any | any | any | any |
 | SERVERS | deny | local | deny | deny | deny |
@@ -18,7 +18,7 @@ Setiap subnet /24 menyediakan 253 alamat klien setelah alamat jaringan, broadcas
 | IOT | deny | dns-tcp, dns-udp, mqtt-tls, ntp | deny | local | deny |
 | GUEST | deny | deny | deny | deny | local |
 
-Dalam tabel ini, `local` berarti satu zona, `any` mengizinkan semua layanan, dan `deny` menolak akses. Nama layanan tertentu menunjukkan akses yang dibatasi pada layanan tersebut.
+Kolom `Source` menunjukkan zona asal dan judul kolom berikutnya menunjukkan zona tujuan. Dalam tabel ini, `local` berarti satu zona, `any` mengizinkan semua layanan, dan `deny` menolak akses. Nama layanan tertentu menunjukkan akses yang dibatasi pada layanan tersebut.
 
 ## Penelusuran koneksi
 
