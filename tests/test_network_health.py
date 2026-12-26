@@ -37,6 +37,13 @@ class HealthTests(unittest.TestCase):
         self.assertEqual(rows[0]["loss_pct"], 10)
         self.assertEqual(rows[0]["latest"], "healthy")
 
+    def test_single_pass_samples(self):
+        samples = probe.demo()
+        self.assertEqual(core.summarize(iter(samples)), core.summarize(samples))
+        self.assertEqual(reports.report(iter(samples), "lab"), reports.report(samples, "lab"))
+        with self.assertRaisesRegex(ValueError, "at least one sample"):
+            reports.report(iter(()), "lab")
+
     def test_mean(self):
         samples = [core.Sample(R1, 3, 3, 10), core.Sample(R1, 1, 1, 2), core.Sample(R1, 1, 1)]
         row = core.summarize(samples)[0]

@@ -10,6 +10,8 @@ from .core import Sample, state, summarize, transitions
 def report(samples, source, threshold=50):
     if source not in ("demo", "lab"):
         raise ValueError("invalid source")
+    # Serialization, per-link statistics and events need the same ordered input.
+    samples = list(samples)
     if not samples:
         raise ValueError("at least one sample required")
     return {"version": 1, "source": source, "threshold_ms": threshold,

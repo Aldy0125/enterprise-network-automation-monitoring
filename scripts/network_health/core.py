@@ -62,9 +62,12 @@ def state(sample, threshold=50.0):
 
 
 def summarize(samples, threshold=50.0):
+    groups = {node: [] for node in ROUTERS}
+    for sample in samples:
+        groups[sample.node].append(sample)
     rows = []
     for node, peer in ROUTERS.items():
-        group = [sample for sample in samples if sample.node == node]
+        group = groups[node]
         if not group:
             continue
         sent = sum(s.sent for s in group)
