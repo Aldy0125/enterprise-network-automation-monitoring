@@ -37,11 +37,22 @@ def parse(node, output):
     if len(matches) != 1:
         raise ValueError("expected exactly one ping summary")
     sent, received = map(int, matches[0])
-    timing = re.search(r"(?:round-trip|rtt)\s+min/avg/max(?:/mdev)?\s*=\s*([\d./]+)\s*ms", output)
+    timings = [line.strip() for line in output.splitlines()
+               if re.match(r"\s*(?:round-trip|rtt)\s+min/avg/max", line)]
+    if len(timings) > 1:
+        raise ValueError("multiple ping timing summaries")
     average = None
-    if timing:
-        values = list(map(float, timing[1].split("/")))
-        if len(values) not in (3, 4) or not 0 <= values[0] <= values[1] <= values[2]:
+    if timings:
+        timing = re.fullmatch(
+            r"(?:round-trip|rtt)\s+min/avg/max(/mdev|/stddev)?\s*=\s*([\d./]+)\s*ms(?:,.*)?",
+            timings[0],
+        )
+        if not timing:
+            raise ValueError("invalid ping timing")
+        values = list(map(float, timing[2].split("/")))
+        expected = 4 if timing[1] else 3
+        if (len(values) != expected or not all(map(math.isfinite, values))
+                or not 0 <= values[0] <= values[1] <= values[2]):
             raise ValueError("inconsistent ping timing")
         average = values[1]
     return Sample(node, sent, received, average)

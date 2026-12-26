@@ -25,6 +25,27 @@ class HealthTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             core.parse(R2, base + "rtt min/avg/max = 3/1/2 ms")
 
+    def test_stddev_ping(self):
+        output = ("3 packets transmitted, 3 packets received, 0.0% packet loss\r\n"
+                  "round-trip min/avg/max/stddev = 41.0/51.0/61.0/8.2 ms\r\n")
+        sample = core.parse(R1, output)
+        self.assertEqual(sample.avg_ms, 51.0)
+        self.assertEqual(core.state(sample), "degraded")
+
+    def test_ping_with_trailing_statistics(self):
+        output = ("3 packets transmitted, 3 received\n"
+                  "rtt min/avg/max/mdev = 1/2/3/0.8 ms, pipe 2, ipg/ewma 1/2 ms")
+        self.assertEqual(core.parse(R2, output).avg_ms, 2.0)
+
+    def test_ambiguous_or_incomplete_timing(self):
+        base = "3 packets transmitted, 3 received\n"
+        for timing in ("rtt min/avg/max = 1/2/3 ms\nrtt min/avg/max = 100/200/300 ms",
+                       "rtt min/avg/max/mdev = 1/2/3 ms",
+                       "round-trip min/avg/max/stddev = 1/2/3/invalid ms",
+                       "rtt min/avg/max = 1/2/3/4 ms"):
+            with self.subTest(timing=timing), self.assertRaises(ValueError):
+                core.parse(R1, base + timing)
+
     def test_state(self):
         for sent, replies, delay, expected in [
             (3, 0, None, "down"), (3, 2, 1, "degraded"), (3, 3, 50, "degraded"),
