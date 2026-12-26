@@ -283,6 +283,7 @@ def convert(snapshots):
     writer.writeheader()
     if not isinstance(snapshots, list) or not snapshots:
         raise ValueError("expected nonempty snapshot list")
+    seen = set()
     for snap in snapshots:
         try:
             if not isinstance(snap["speeds"], dict) or not snap["speeds"]:
@@ -290,7 +291,13 @@ def convert(snapshots):
             rows = linux(snap["links"], snap["node"], snap["timestamp"], snap["epoch"], snap["speeds"])
         except (KeyError, TypeError) as exc:
             raise ValueError("invalid snapshot metadata") from exc
-        writer.writerows(rows)
+        for row in rows:
+            key = row["node"], row["interface"], row["timestamp"]
+            if key in seen:
+                node, port, stamp = key
+                raise ValueError(f"duplicate timestamp for {node}/{port} at {stamp}")
+            seen.add(key)
+            writer.writerow(row)
     return output.getvalue().rstrip()
 
 

@@ -223,3 +223,31 @@ class InterfaceTests(unittest.TestCase):
         data[0]["epoch"] = None
         with self.assertRaises(ValueError):
             m.convert(data)
+
+    def test_convert_rejects_duplicate_sample_without_partial_csv(self):
+        from contextlib import redirect_stderr
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        data = json.loads(m.EXAMPLE.with_name("linux-sample.json").read_text())
+        data.append({**data[0], "epoch": "boot2"})
+        with TemporaryDirectory() as folder, redirect_stderr(StringIO()) as err:
+            path = Path(folder) / "duplicate.json"
+            path.write_text(json.dumps(data), encoding="utf-8")
+            code, output = self.run_cli(str(path), "--convert")
+        self.assertEqual(code, 2)
+        self.assertEqual(output, "")
+        self.assertIn("duplicate timestamp", err.getvalue())
+        self.assertIn("r1/eth1", err.getvalue())
+        self.assertIn(data[0]["timestamp"], err.getvalue())
+
+    def test_convert_allows_simultaneous_samples_on_distinct_ports_and_nodes(self):
+        first, second = json.loads(m.EXAMPLE.with_name("linux-sample.json").read_text())
+        other_port = {**first, "speeds": {"eth2": 100},
+                      "links": [{**first["links"][0], "ifname": "eth2"}]}
+        snapshots = [second, other_port, {**first, "node": "r2"}, first]
+        rows = [m.parse(row) for row in csv.DictReader(m.convert(snapshots).splitlines())]
+        self.assertEqual([row["timestamp"] for row in rows], [s["timestamp"] for s in snapshots])
+        groups = m.series(rows)
+        self.assertEqual({k: len(v) for k, v in groups.items()},
+                         {("r1", "eth1"): 2, ("r1", "eth2"): 1, ("r2", "eth1"): 1})

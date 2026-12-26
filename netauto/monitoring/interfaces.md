@@ -27,9 +27,18 @@ Jika kapasitas interval cukup untuk satu putaran penuh penghitung byte, hasil am
 
 ### Konversi snapshot Linux
 
-Simpan keluaran ip -j -s link sebagai nilai links dalam setiap elemen array JSON. Sertakan node, epoch, timestamp dan speeds berupa objek nama interface ke Mbps. Contoh bentuk satu pengamatan tersedia di [linux-sample.json](linux-sample.json).
+Simpan keluaran ip -j -s link sebagai nilai links dalam setiap elemen array JSON. Sertakan node, epoch, timestamp dan speeds berupa objek nama interface ke Mbps. Berkas [linux-sample.json](linux-sample.json) berisi dua pengamatan dengan selang 10 detik.
 
     python -m scripts.interfaces netauto/monitoring/linux-sample.json --convert > /tmp/links.csv
     python -m scripts.interfaces /tmp/links.csv
 
 Gunakan shell yang menghasilkan UTF-8. Hanya port yang tercantum di speeds yang dibaca. Kolom errors dan discards menjumlahkan kedua arah. Konverter memerlukan stats64.
+
+Beberapa node atau port boleh memakai waktu yang sama. Jika node, port, dan waktu yang sama muncul dua kali, `--convert` berhenti dengan kode 2 tanpa mencetak CSV, meskipun epoch berubah. Pesan kesalahan menunjukkan node, port, dan waktu yang perlu diperiksa.
+
+Untuk menguji kasus ini secara lokal, tambahkan kembali pengamatan pertama di akhir salinan data contoh.
+
+    python -c "import json, sys; data = json.load(sys.stdin); print(json.dumps(data + data[:1]))" < netauto/monitoring/linux-sample.json > /tmp/links-duplicate.json
+    python -m scripts.interfaces /tmp/links-duplicate.json --convert
+
+Pesan kesalahan akan menyebut `r1/eth1` dan `2026-01-01T00:00:00Z`.
