@@ -21,6 +21,8 @@ def main(argv=None):
     parser.add_argument("--count", type=int)
     parser.add_argument("--interval", type=int)
     parser.add_argument("--threshold", type=float, help="degraded RTT in ms (default 50 or saved value)")
+    parser.add_argument("--max-loss-pct", type=float,
+                        help="exit 1 if any selected link exceeds this window loss percentage (0-100)")
     parser.add_argument("--fail-on", choices=["latest", "window"],
                         help="exit 1 for non-healthy latest links or any non-healthy probe")
     parser.add_argument("--output", type=Path, help="write a new private report without overwriting")
@@ -34,6 +36,8 @@ def main(argv=None):
             raise ValueError("probe options require --live")
         limit = 50 if args.threshold is None else args.threshold
         validate_threshold(limit)
+        if args.max_loss_pct is not None and not 0 <= args.max_loss_pct <= 100:
+            raise ValueError("--max-loss-pct must be between 0 and 100")
         if args.input:
             if not args.input.is_file():
                 raise ValueError("expected a capture file")
@@ -58,6 +62,10 @@ def main(argv=None):
                 stream.write(content + "\n")
         else:
             print(content)
+        if args.max_loss_pct is not None and any(
+            link["loss_pct"] > args.max_loss_pct for link in data["links"]
+        ):
+            return 1
         if args.fail_on == "latest":
             return int(any(link["latest"] != "healthy" for link in data["links"]))
         if args.fail_on == "window":

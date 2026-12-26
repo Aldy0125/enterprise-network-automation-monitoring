@@ -21,6 +21,18 @@ Dalam contoh, router pertama menerima 27 dari 36 balasan. Sembilan paket hilang 
 
 Status down berarti tidak ada balasan. Degraded menunjukkan kehilangan sebagian paket atau rata-rata RTT mencapai ambang 50 ms. Jika paket lengkap tetapi data waktu kosong, statusnya unknown. Kondisi lainnya healthy. Ambang dapat diatur melalui --threshold.
 
+## Memeriksa batas kehilangan paket
+
+Gunakan `--max-loss-pct` untuk memeriksa persentase paket yang hilang selama seluruh pengukuran. Monitor menghitung setiap arah secara terpisah dari total paket yang dikirim dan diterima. Nilai yang tepat di batas masih lolos.
+
+    python -m scripts.network_health --demo --max-loss-pct 25
+    python -m scripts.network_health --demo --max-loss-pct 24
+    python -m scripts.network_health --demo --node router-core-02 --max-loss-pct 0
+
+Perintah pertama menghasilkan kode 0 karena router pertama kehilangan tepat 25% paket. Perintah kedua menghasilkan kode 1 meskipun status terakhir sudah pulih. Perintah ketiga hanya menilai router kedua, yang menerima seluruh balasan, sehingga menghasilkan kode 0.
+
+Opsi ini juga berlaku untuk `--live` dan `--input`. Jika digabung dengan `--fail-on`, kedua pemeriksaan harus lolos agar kode keluar 0. Monitor tetap menulis laporan saat batas terlewati. Batas di luar rentang 0–100 atau angka yang tidak berhingga menghasilkan kode 2 sebelum pengukuran dimulai.
+
 ## Pengukuran pada lab aktif
 
 Periksa prasyarat dan konektivitas di [panduan runtime](../lab/runtime-verification.md) terlebih dahulu. Mode live hanya memanggil ping di dalam kedua container router. Tujuannya adalah loopback peer yang ditentukan dalam scripts/verify_frr_lab.py.

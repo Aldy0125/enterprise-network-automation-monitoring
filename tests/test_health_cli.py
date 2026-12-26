@@ -48,6 +48,32 @@ class MonitorCLI(unittest.TestCase):
         self.assertEqual(self.invoke("--fail-on", "window")[0], 1)
         self.assertEqual(self.invoke("--threshold", "2", "--fail-on", "latest")[0], 1)
 
+    def test_loss_limit_per_direction(self):
+        self.assertEqual(self.invoke("--max-loss-pct", "25")[0], 0)
+        code, report, _ = self.invoke("--max-loss-pct", "24.99", "--format", "json")
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(report)["links"][0]["loss_pct"], 25)
+        self.assertEqual(self.invoke("--node", "router-core-02", "--max-loss-pct", "0")[0], 0)
+
+    def test_loss_limit_and_status_both_apply(self):
+        self.assertEqual(self.invoke("--max-loss-pct", "24", "--fail-on", "latest")[0], 1)
+        self.assertEqual(self.invoke("--max-loss-pct", "100", "--fail-on", "window")[0], 1)
+
+    def test_loss_limit_replay_weights_packets(self):
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "capture.json"
+            samples = [cli.Sample("router-core-01", 1, 0), cli.Sample("router-core-01", 9, 9, 2)]
+            path.write_text(cli.reports.serialize(cli.reports.report(samples, "lab")))
+            self.assertEqual(self.invoke("--input", str(path), "--max-loss-pct", "10")[0], 0)
+            self.assertEqual(self.invoke("--input", str(path), "--max-loss-pct", "9")[0], 1)
+
+    def test_invalid_loss_limit_before_collection(self):
+        with patch.object(cli.probe, "collect") as collect:
+            for invalid in ("nan", "inf", "-1", "100.1"):
+                with self.subTest(value=invalid):
+                    self.assertEqual(self.invoke("--live", "--max-loss-pct", invalid)[0], 2)
+            collect.assert_not_called()
+
     def test_output(self):
         with TemporaryDirectory() as folder:
             path = Path(folder) / "report.csv"
