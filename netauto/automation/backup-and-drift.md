@@ -90,7 +90,7 @@ Hasil:
 - Exit code `2`: ada directive baseline yang hilang atau directive aktual yang tidak diharapkan.
 - Exit code `1`: file tidak dapat dibaca.
 
-Pemeriksaan mengabaikan komentar, baris kosong, pembungkus output FRR, dan urutan directive. Duplikasi tetap dihitung. Baris versi FRR diabaikan karena merupakan metadata runtime.
+Pemeriksaan mengabaikan komentar, baris kosong, pembungkus output FRR, dan urutan directive dalam konteks yang sama. Indentasi relatif menentukan konteks (misalnya `interface eth1 > ip address ...`), sehingga pertukaran alamat antarinterface atau pemindahan directive ke address-family lain terdeteksi. Duplikasi tetap dihitung per konteks. Baris versi FRR diabaikan karena merupakan metadata runtime.
 
 Perbedaan adalah sinyal untuk ditinjau, bukan instruksi untuk langsung menimpa konfigurasi. Periksa konteks perubahan sebelum membuat playbook remediasi. Jangan menerapkan konfigurasi otomatis berdasarkan hasil drift tanpa review dan persetujuan.
 
@@ -98,5 +98,5 @@ Perbedaan adalah sinyal untuk ditinjau, bukan instruksi untuk langsung menimpa k
 
 - Backup mengambil output `show running-config`, bukan image perangkat atau database Docker.
 - Tidak ada restore otomatis. Restore memerlukan prosedur terpisah, review konfigurasi, dan persetujuan operator.
-- Perbandingan baseline dan running config bersifat directive-based; default yang diserialisasi FRR dapat muncul sebagai drift dan perlu ditinjau.
+- Perbandingan baseline dan running config bersifat directive-based dan bergantung pada struktur indentasi FRR. Ini bukan parser semantik lengkap: perubahan urutan yang bermakna atau hierarki yang tidak tercermin pada indentasi belum tentu terdeteksi, dan default yang diserialisasi FRR dapat muncul sebagai drift. Tinjau perbedaan secara manual.
 - Pengujian CI memakai mock subprocess dan file fixture. Pengujian tersebut tidak membuktikan bahwa container FRR sungguhan tersedia atau dapat diakses.

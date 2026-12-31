@@ -26,29 +26,44 @@ class DriftReport:
         return not self.missing and not self.unexpected
 
 
-def normalize_config(text: str) -> tuple[str, ...]:
-    """Normalize whitespace and remove FRR display wrappers and comments."""
-    lines = []
+def _normalized_lines(text: str):
+    """Yield indentation and normalized directives, skipping display wrappers."""
     for raw_line in text.splitlines():
         line = re.sub(r"\s+", " ", raw_line.strip())
         if not line or line in {"!", "end"} or line.startswith(("!", "#")):
             continue
         if line.lower().startswith(IGNORED_PREFIXES):
             continue
-        lines.append(line)
-    return tuple(lines)
+        expanded = raw_line.expandtabs(8)
+        yield len(expanded) - len(expanded.lstrip()), line
+
+
+def normalize_config(text: str) -> tuple[str, ...]:
+    """Normalize whitespace and remove FRR display wrappers and comments."""
+    return tuple(line for _, line in _normalized_lines(text))
+
+
+def _contextual_directives(text: str):
+    """Retain parent directives based on FRR's relative indentation."""
+    stack = []
+    for indent, line in _normalized_lines(text):
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        stack.append((indent, line))
+        yield tuple(directive for _, directive in stack)
 
 
 def compare_configs(expected_text: str, actual_text: str) -> DriftReport:
     """Return missing baseline directives and unexpected running directives.
 
-    Directive order is ignored because FRR may serialize equivalent contexts
-    in a different order. Duplicate directives are still counted.
+    Directive order is ignored within the same indentation context because
+    FRR may serialize equivalent sections in a different order. Directives
+    in different sections are distinct, and duplicates are still counted.
     """
-    expected = Counter(normalize_config(expected_text))
-    actual = Counter(normalize_config(actual_text))
-    missing = tuple(sorted((expected - actual).elements()))
-    unexpected = tuple(sorted((actual - expected).elements()))
+    expected = Counter(_contextual_directives(expected_text))
+    actual = Counter(_contextual_directives(actual_text))
+    missing = tuple(" > ".join(path) for path in sorted((expected - actual).elements()))
+    unexpected = tuple(" > ".join(path) for path in sorted((actual - expected).elements()))
     return DriftReport(missing=missing, unexpected=unexpected)
 
 

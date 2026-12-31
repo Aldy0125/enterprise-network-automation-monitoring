@@ -1,4 +1,6 @@
 import sys
+import subprocess
+from tempfile import TemporaryDirectory
 import unittest
 from pathlib import Path
 
@@ -69,6 +71,66 @@ end
             "interface lo\nhostname CORE-ROUTER-01\nrouter ospf\n",
         )
         self.assertTrue(report.clean)
+
+
+    def test_detects_addresses_swapped_between_interfaces(self):
+        expected = (
+            "interface eth1\n ip address 10.254.0.1/29\n"
+            "interface eth2\n ip address 10.254.1.1/29\n"
+        )
+        actual = (
+            "interface eth1\n ip address 10.254.1.1/29\n"
+            "interface eth2\n ip address 10.254.0.1/29\n"
+        )
+        report = compare_configs(expected, actual)
+        self.assertFalse(report.clean)
+        self.assertEqual(report.missing, (
+            "interface eth1 > ip address 10.254.0.1/29",
+            "interface eth2 > ip address 10.254.1.1/29",
+        ))
+        self.assertEqual(report.unexpected, (
+            "interface eth1 > ip address 10.254.1.1/29",
+            "interface eth2 > ip address 10.254.0.1/29",
+        ))
+        with TemporaryDirectory() as folder:
+            baseline, running = Path(folder) / "base.conf", Path(folder) / "run.conf"
+            baseline.write_text(expected)
+            running.write_text(actual)
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/check_config_drift.py"),
+                 "--expected", str(baseline), "--actual", str(running)],
+                capture_output=True, text=True, check=False,
+            )
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("MISSING   interface eth1 > ip address", result.stdout)
+
+    def test_context_preserves_nested_hierarchy(self):
+        expected = (
+            "router bgp 65001\n address-family ipv4 unicast\n  redistribute connected\n"
+            " address-family ipv6 unicast\n"
+        )
+        actual = (
+            "router bgp 65001\n address-family ipv4 unicast\n"
+            " address-family ipv6 unicast\n  redistribute connected\n"
+        )
+        report = compare_configs(expected, actual)
+        self.assertEqual(report.missing, (
+            "router bgp 65001 > address-family ipv4 unicast > redistribute connected",
+        ))
+        self.assertEqual(report.unexpected, (
+            "router bgp 65001 > address-family ipv6 unicast > redistribute connected",
+        ))
+
+    def test_reordered_sections_and_relative_indentation_are_equivalent(self):
+        expected = (
+            "interface eth1\n description uplink\n ip address 10.254.0.1/29\n!\n"
+            "interface lo\n ip address 10.255.0.1/32\n"
+        )
+        actual = (
+            "interface lo\n    ip address 10.255.0.1/32\n!\n"
+            "interface eth1\n    ip address 10.254.0.1/29\n    description uplink\n"
+        )
+        self.assertTrue(compare_configs(expected, actual).clean)
 
 
 if __name__ == "__main__":
