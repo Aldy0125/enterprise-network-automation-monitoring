@@ -4,6 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +82,30 @@ class VerifyBackupManifestTests(unittest.TestCase):
         original.symlink_to(outside)
         errors = verify_backup(self.backup)
         self.assertTrue(any("not a regular file" in error for error in errors))
+
+
+    def test_rejects_duplicate_manifest_fields(self):
+        path = self.backup / "manifest.json"
+        manifest = path.read_text(encoding="utf-8")
+        # A valid final value must not hide a conflicting earlier value.
+        path.write_text('{"read_only": false, ' + manifest[1:], encoding="utf-8")
+        errors = verify_backup(self.backup)
+        self.assertTrue(any("duplicate JSON field" in error for error in errors))
+
+    def test_rejects_duplicate_router_checksum(self):
+        path = self.backup / "manifest.json"
+        manifest = path.read_text(encoding="utf-8")
+        manifest = manifest.replace('"sha256":', '"sha256": "bad", "sha256":', 1)
+        path.write_text(manifest, encoding="utf-8")
+        errors = verify_backup(self.backup)
+        self.assertTrue(any("duplicate JSON field" in error for error in errors))
+
+    def test_parser_recursion_error_reports_validation_error(self):
+        # The JSON decoder's nesting limit varies across Python versions.
+        with patch("scripts.verify_backup_manifest.json.loads",
+                   side_effect=RecursionError("excessive nesting")):
+            errors = verify_backup(self.backup)
+        self.assertTrue(any("manifest.json cannot be read" in error for error in errors))
 
 
 if __name__ == "__main__":

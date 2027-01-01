@@ -68,6 +68,7 @@ python scripts/verify_backup_manifest.py \
 ```
 
 Verifier memeriksa:
+- Struktur JSON manifest tanpa nama field duplikat, termasuk pada entri router.
 - SHA-256 setiap file konfigurasi terhadap manifest.
 - Nama node dan nama file sesuai allowlist lab.
 - Tidak ada path traversal, symlink konfigurasi, atau file konfigurasi tambahan yang tidak tercatat.

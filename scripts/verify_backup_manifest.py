@@ -26,6 +26,16 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _unique_object(pairs):
+    """Reject ambiguous JSON objects instead of silently keeping the last field."""
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON field in manifest")
+        result[key] = value
+    return result
+
+
 def verify_backup(backup_dir: Path, check_permissions: bool = True) -> list[str]:
     """Return integrity errors without printing or modifying backup contents."""
     directory = Path(backup_dir)
@@ -39,8 +49,10 @@ def verify_backup(backup_dir: Path, check_permissions: bool = True) -> list[str]
         return ["manifest.json is missing or is not a regular file"]
 
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        manifest = json.loads(
+            manifest_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
+        )
+    except (OSError, ValueError, RecursionError) as exc:
         return [f"manifest.json cannot be read: {exc}"]
 
     if not isinstance(manifest, dict):
