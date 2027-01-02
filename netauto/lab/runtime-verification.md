@@ -68,6 +68,8 @@ Script memeriksa enam kondisi:
 5. Router 02 memiliki route OSPF menuju loopback router 01.
 6. Router 02 dapat ping loopback router 01 tanpa packet loss.
 
+Pemeriksaan ping hanya lulus jika satu ringkasan lengkap menunjukkan tiga paket dikirim, tiga balasan diterima, dan kehilangan 0%. Ringkasan tidak lengkap, bertentangan, atau ganda dianggap gagal meskipun proses ping mengembalikan kode 0.
+
 Hasil yang diharapkan setelah lab benar-benar siap adalah `6/6 checks passed`. Jika ada kegagalan, simpan output dan lakukan troubleshooting sebelum mengubah konfigurasi. Unit test hanya menggunakan mock; hasil runtime harus berasal dari eksekusi pada lab aktif.
 
 Untuk memeriksa kehilangan paket selama beberapa putaran setelah verifikasi awal, ikuti [panduan Network Health Monitor](../monitoring/network-health.md).

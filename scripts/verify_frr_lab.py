@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 CONTAINER_PREFIX = "clab-enterprise-network-automation-"
+PING_COUNT = 3
 ROUTERS = {
     "router-core-01": {
         "peer_router_id": "10.255.0.2",
@@ -61,8 +62,20 @@ def _route_is_ospf(output: str, address: str) -> bool:
 
 
 def _ping_has_no_loss(output: str) -> bool:
-    match = re.search(r"(\d+(?:\.\d+)?)%\s*packet loss", output, re.IGNORECASE)
-    return match is not None and float(match.group(1)) == 0.0
+    # Fail closed on incomplete or concatenated ping transcripts.
+    summaries = [
+        line.strip() for line in output.splitlines()
+        if re.search(r"packets? transmitted|packet loss", line, re.IGNORECASE)
+    ]
+    if len(summaries) != 1:
+        return False
+    match = re.fullmatch(
+        r"([0-9]+) packets? transmitted,\s*([0-9]+) (?:packets? )?received,\s*"
+        r"0(?:\.0+)?%\s*packet loss(?:,.*)?",
+        summaries[0],
+        re.IGNORECASE,
+    )
+    return match is not None and match.group(1) == match.group(2) == str(PING_COUNT)
 
 
 def verify_lab(
@@ -105,7 +118,7 @@ def verify_lab(
             output = _run(
                 runner,
                 node,
-                ["ping", "-c", "3", "-W", "2", peer["peer_loopback"]],
+                ["ping", "-c", str(PING_COUNT), "-W", "2", peer["peer_loopback"]],
                 timeout,
             )
             passed = _ping_has_no_loss(output)
@@ -116,7 +129,7 @@ def verify_lab(
                     passed,
                     f"peer {peer['peer_loopback']} reachable with 0% packet loss"
                     if passed
-                    else f"packet loss detected while pinging {peer['peer_loopback']}",
+                    else f"could not confirm {PING_COUNT}/{PING_COUNT} replies and 0% packet loss for {peer['peer_loopback']}",
                 )
             )
         except RuntimeError as exc:

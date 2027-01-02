@@ -58,6 +58,41 @@ class VerifyFrrLabTests(unittest.TestCase):
         ping = next(item for item in results if item.node == "router-core-01" and item.check == "Loopback ping")
         self.assertFalse(ping.passed)
 
+    def test_ping_requires_one_complete_consistent_summary(self):
+        successful = "3 packets transmitted, 3 received, 0% packet loss"
+        for output in (
+            "0% packet loss",
+            "3 packets transmitted, 2 received, 0% packet loss",
+            "1 packet transmitted, 1 received, 0% packet loss",
+            "3 packets transmitted, 3 received, 10% packet loss",
+            successful + "\n3 packets transmitted, 0 received, 100% packet loss",
+            successful + "\n" + successful,
+        ):
+            with self.subTest(output=output):
+                def runner(command, **kwargs):
+                    if "ping" in command and command[-1] == "10.255.0.2":
+                        return CompletedProcess(command, 0, stdout=output, stderr="")
+                    return self.successful_runner(command, **kwargs)
+
+                results = verify_lab(runner=runner)
+                ping = next(item for item in results if item.node == "router-core-01"
+                            and item.check == "Loopback ping")
+                self.assertFalse(ping.passed)
+                self.assertEqual(sum(item.passed for item in results), 5)
+
+    def test_ping_accepts_standard_summary_variants(self):
+        for output in (
+            "3 packets transmitted, 3 received, 0% packet loss, time 2002ms",
+            "3 packets transmitted, 3 packets received, 0.0% packet loss",
+        ):
+            with self.subTest(output=output):
+                def runner(command, **kwargs):
+                    if "ping" in command:
+                        return CompletedProcess(command, 0, stdout=output, stderr="")
+                    return self.successful_runner(command, **kwargs)
+
+                self.assertTrue(all(item.passed for item in verify_lab(runner=runner)))
+
     def test_docker_exec_failure_is_reported_without_aborting_other_checks(self):
         def runner(command, **kwargs):
             if command[-1] == "show ip ospf neighbor" and "router-core-01" in command[2]:
